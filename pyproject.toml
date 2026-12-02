@@ -21,6 +21,7 @@ dependencies = [
 ]
 
 [dependency-groups]
+ml = ["mlflow-skinny==3.10.1"]
 dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
 
 [tool.pytest.ini_options]

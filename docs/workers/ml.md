@@ -122,3 +122,49 @@ Integration dependency handoff. The dry run and isolated full lock trial
 resolved `mlflow-skinny==3.10.1` for local tracking, with a protobuf change
 from 7.36.2 to 6.33.6. P1-07 will update the shared lock in this branch and
 run regression checks. No committed lock changes were made in P1-06.
+
+## P1-07 · 2026-12-02 · IN_PROGRESS
+
+Depends on the committed validation choice at `738881a`. Test scoring uses
+those six candidates with no new training or hyperparameter selection.
+
+## P1-07 · DONE on feature/ml
+
+`uv lock`, `uv sync --locked --group ml`, `uv lock --check`,
+`uv run --locked --group ml ruff check .`,
+`uv run --locked --group ml ruff format --check .`, and
+`uv run --locked --group ml pytest -q` exited 0. Pytest reported 92 passed
+and 39 skipped with the existing Starlette TestClient deprecation. Live
+PostgreSQL, Qdrant, Ollama and browser fixtures were not enabled in the ML
+worktree. The optional `ml` group pins MLflow Skinny 3.10.1. The shared lock
+moves protobuf from 7.36.2 to 6.33.6. Integration owns live regression
+verification and integrated acceptance.
+
+`uv run --locked --group ml python -m ml.evaluation.evaluate_classifier
+--verify-original-files --output experiments/classification/held_out_v1.json`
+exited 0 and checked every original artifact hash. The six held-out macro
+F1 scores in report order were 0.8307, 0.8610, 0.8307, 0.9720, 0.8307 and
+0.8542. The validation-selected DistilBERT scored 31/36 correct, with
+macro precision 0.8869, recall 0.8611, warm P50/P95 41.863/84.524 ms
+and 268,791,369 inference bytes. The other DistilBERT variant performed
+better on this test. The frozen choice stays fixed. The report and model
+card give matrices, errors, costs and synthetic-data limitations.
+
+Six FINISHED local MLflow runs were saved in `mlruns/classification.db`,
+with metadata and held-out JSON artifacts, and read back using
+`uv run --locked --group ml python -` (exit 0). The selected run is
+`e483d538e46d4343a3e230be059615ac`. Local files and database are ignored.
+The same independent probe used `HF_HUB_OFFLINE=1` to load the selected
+artifact through the adapter and returned Finance (ID 1), confidence
+0.820102 and the expected model version for an invoice sample.
+
+P1-08 handoff is ready for Integration acceptance. Backend can use
+`ml.inference.classifier.ArtifactClassifier.load(Path(...)).classify(text)`
+with the stable result and exceptions documented in
+`experiments/classification/README.md`. Selected local path is
+`artifacts/models/distilbert-lr5e5`, version
+`distilbert-739f713f69deadb7`; all file checksums and frozen training
+settings are recorded in `selection_v1.json`. The selected weights have
+SHA-256 `d3d0023c368d07528627f218ff9404a86eda434fb823f7ed47ca3b85c0311470`.
+HTTP, persistence, filters, chat history and UI remain with their assigned
+P1-08 owners.
