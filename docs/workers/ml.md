@@ -66,3 +66,30 @@ exited 0. One six-example CPU batch produced loss 1.807254, updated the
 classification head and an encoder weight, and reloaded identical sample
 probabilities from the saved checkpoint. Smoke used only training and
 validation samples. Ruff and split tests exited 0. P1-05 is eligible.
+
+## P1-05 · 2026-12-02 · IN_PROGRESS
+
+Depends on the tested CPU training pipeline from P1-04.
+
+## P1-05 · DONE
+
+With worktree-local `HF_HOME`, `uv run --locked python -m
+ml.training.train_transformer --output artifacts/models/distilbert` exited 0.
+The Linux-independent settings were 3 epochs, batch 8, 64 WordPiece tokens
+including special tokens, four CPU threads, seed 42, AdamW at 2e-5 and
+cross-entropy. The 64-token cap suits these short synthetic texts. This run
+took 33.753 training seconds on the Intel i7-11800H (Windows, Python 3.11.16,
+Torch 2.10.0+cpu) for 54 updates over 144 train examples. Epoch losses were
+1.772675, 1.523073 and 1.083700. It updated head and encoder and save/reload
+probability parity passed. Validation accuracy / macro F1 was 0.9444 / 0.9441
+with 36 examples. Warm P50/P95 was 25.607/30.384 ms and the artifact was
+268,791,369 bytes. Test scoring remains reserved for P1-07.
+
+Local artifact `artifacts/models/distilbert`, version
+`distilbert-9d915da031ff5370`, was produced by P1-04 code at `cdf79d3`.
+Checkpoint SHA-256 is
+`a9fd6023e54f1a6972418334f8f901f96d8d168c44b86c0cfd80b2df0b877954`.
+Metadata SHA-256 is
+`c57a09771597b94d675751fa257fb2a99b0f9616b3272a27ad3b7f062b37e37c`.
+`git check-ignore` confirmed the model remains local. Ruff and split tests
+exited 0. P1-06 is eligible.
