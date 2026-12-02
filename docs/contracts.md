@@ -1,6 +1,6 @@
 # Shared interfaces and API contracts
 
-These definitions guide P0–P2 implementation. Only the liveness route exists in the foundation. Each task adds concrete Pydantic schemas, OpenAPI and consumer tests for the routes it implements. AGENTS.md §§6–8 define the required fields, lifecycle and AI behavior.
+These definitions guide P0–P2 implementation. Each task adds concrete Pydantic schemas, OpenAPI and consumer tests for the routes it implements. AGENTS.md §§6–8 define the required fields, lifecycle and AI behavior.
 
 ## In-process boundaries
 
@@ -16,7 +16,7 @@ Use UUID strings at serialization boundaries, UTC ISO 8601 timestamps across HTT
 
 ## HTTP surface
 
-All domain routes are under `/api/v1`. The operative foundation contract is `GET /health` → `200 {"status":"ok"}`. Liveness makes no database, model or vector-service calls. Report readiness separately when dependencies are introduced.
+All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"}` and makes no database, model or vector-service calls. `GET /ready` checks the configured PostgreSQL connection. It returns `200 {"status":"ok"}` when the check succeeds and `503 {"status":"unavailable"}` when configuration or connectivity prevents it.
 
 | Route | Request and successful result | Delivery |
 |---|---|---|
