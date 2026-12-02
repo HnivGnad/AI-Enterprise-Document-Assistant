@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.ai.rag.generation import GenerationError, GenerationProvider
 from app.ai.rag.ollama import OllamaConfig, OllamaGenerator
+from app.api.v1.documents import embedding_provider
 from app.api.v1.search import SearchDependency
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.documents import DocumentErrorResponse
@@ -41,6 +42,6 @@ def chat(
     provider: Annotated[GenerationProvider, Depends(generation_provider)],
 ) -> ChatResponse:
     try:
-        return ChatService(search, provider).answer(request)
+        return ChatService(search, provider, embedding_provider).answer(request)
     except GenerationError:
         raise HTTPException(503, "Generation service unavailable") from None
