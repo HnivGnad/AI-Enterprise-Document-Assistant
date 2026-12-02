@@ -3,17 +3,14 @@ import os
 from pathlib import Path
 from uuid import UUID
 
-import fitz
+import pymupdf
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.api.v1.chat import DEFAULT_MODEL
-from app.api.v1.chat import router as chat_router
 from app.api.v1.documents import embedding_provider, vector_store
-from app.api.v1.documents import router as documents_router
-from app.api.v1.search import router as search_router
+from app.main import app
 from app.models.db import Document
 
 PILOT = Path(__file__).resolve().parents[3] / "data/evaluation/retrieval_pilot_v1.json"
@@ -30,12 +27,8 @@ def rag_client(postgres, tmp_path, monkeypatch):
     embedding_provider.cache_clear()
     vector_store.cache_clear()
     store = vector_store()
-    api = FastAPI()
-    api.include_router(documents_router)
-    api.include_router(search_router)
-    api.include_router(chat_router)
     try:
-        with TestClient(api) as client:
+        with TestClient(app) as client:
             yield client
             for source in tmp_path.iterdir():
                 if source.is_file():
@@ -55,9 +48,9 @@ def pilot_corpus(rag_client, postgres):
     documents = {}
     for spec in pilot["documents"]:
         if spec["filename"].endswith(".pdf"):
-            with fitz.open() as pdf:
+            with pymupdf.open() as pdf:
                 page = pdf.new_page()
-                page.insert_textbox(fitz.Rect(50, 50, 550, 250), spec["text"])
+                page.insert_textbox(pymupdf.Rect(50, 50, 550, 250), spec["text"])
                 content = pdf.tobytes()
             media_type = "application/pdf"
         else:
