@@ -35,4 +35,6 @@ All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"
 
 Use `404` for missing entities, `409` for conflicts such as duplicate hashes, `413` for oversized uploads, `415` for unsupported media, `422` for invalid requests and `503` for unavailable dependencies or models. Keep error details sanitized and stable for the client. Bound pagination, top-k, lengths and timeouts. Record concrete schema and error examples in OpenAPI when each endpoint is built.
 
+Document upload applies the configured per-file limit and a total request limit of that value plus 64 KiB for multipart framing. The total limit applies to both declared and streamed body sizes.
+
 Consumer tests validate fields rather than coupling to implementation classes. A breaking schema, locator, scoring or artifact change requires a coordinated change owned by Integration and reviewed by the provider and affected consumers before merging.
