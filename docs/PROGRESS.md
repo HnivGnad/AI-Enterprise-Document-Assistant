@@ -1,6 +1,6 @@
 # Project progress
 
-Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md](../AGENTS.md) §10 for dependencies and acceptance criteria and the [runbook](WORKFLOW.md) for ownership and worker logs.
+The local P0 gate passed on 2026-12-02. Current phase is P1, and ML can start P1-01. The task table tracks integrated acceptance. See [AGENTS.md](../AGENTS.md) §10 for dependencies and acceptance criteria and the [runbook](WORKFLOW.md) for ownership and worker logs.
 
 | ID | Status | Evidence or next action |
 |---|---|---|
@@ -15,8 +15,8 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 | P0-09 | DONE | RAG handoff `5fc0eb5bfaa630cd3c021bef435b066c8bc70643`. Adapter tests and real CPU generation with a pinned Ollama model passed. P0-10 also requires P0-08. |
 | P0-10 | DONE | RAG handoff `1c64624205aa4b30f7f5b1019e28453ba257289c`. Public chat returned the expected PDF source with real Ollama. See the [integration log](workers/integration.md) for wiring SHAs. |
 | P0-11 | DONE | RAG handoff `2577a52a1848048ea46307aea7599183ada21c52`. Public API tests covered citations, abstention, an embedded-instruction fixture and provider outages. The final real-service suite passed 117 tests. |
-| P0-12 | TODO | Frontend can start from verified P0-11. Streamlit and the P0 gate await the Frontend handoff. |
-| P1-01 | TODO | See AGENTS.md §10. |
+| P0-12 | DONE | Frontend handoff `d9a59ab574b37fbb1d0d10b99aba0d453becbc33`. All 127 tests passed with real services. Live FastAPI and Streamlit browser checks verified the local P0 gate. See the [integration log](workers/integration.md). |
+| P1-01 | TODO | Eligible after integrated P0-12. ML owns corpus collection, EDA and the label guide. |
 | P1-02 | TODO | See AGENTS.md §10. |
 | P1-03 | TODO | See AGENTS.md §10. |
 | P1-04 | TODO | See AGENTS.md §10. |
