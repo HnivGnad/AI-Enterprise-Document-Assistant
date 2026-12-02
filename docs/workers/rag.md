@@ -77,3 +77,49 @@ All three commands exited 0. The first call returned `7319` in 2.942 s and the i
 ### Handoff and dependencies
 
 P0-09 is ready for Integration & QA to review. P0-06 waits for integrated P0-05, P0-08 waits for integrated P0-07, and P0-10 requires P0-08 and P0-09. The integration tracker still listed P0-05 and P0-07 as TODO at handoff.
+
+## P0-06 · 2026-12-02 · DONE
+
+- Confirmed integrated P0-05 at `9ae4d9c` and fast-forwarded clean `feature/rag` via `git merge --ff-only 9ae4d9c` (exit 0).
+- `MiniLMEmbedder.encode(texts)` returns normalized 384-dimensional vectors in input order. Reuse one adapter instance per process. It loads the pinned model lazily, exposes `model_id`, `model_revision` and `dimensions`, and implements `ChunkTokenizer` with 256 total tokens, two special tokens and untruncated source character offsets. It checks the entire batch with the same tokenizer before inference and rejects over-budget or tokenless input with `EmbeddingInputError`. Model errors use `EmbeddingUnavailable`.
+- P0-07 owns runtime wiring. Inject the same adapter as the source tokenizer and encoder. Rebuild or verify any chunks prepared with the P0-05 fallback tokenizer before publishing them to Qdrant. Persist the model ID and revision in embedding-version metadata. This handoff returns ownership of `pyproject.toml` and `uv.lock` to the shared-file coordination queue.
+- Sentence Transformers 5.1.2, Transformers 4.57.6 and Torch 2.10.0 are locked. Both Windows and Linux x86-64 installed `torch==2.10.0+cpu` through the explicit official CPU index. The model snapshot at the pinned revision contains a 90,868,376-byte Safetensors file. [uv CPU index guidance](https://docs.astral.sh/uv/guides/integration/pytorch/), [versioned Sentence Transformers tokenizer source](https://github.com/huggingface/sentence-transformers/blob/v5.1.2/sentence_transformers/models/Transformer.py), [Hugging Face tokenizer reference](https://huggingface.co/docs/transformers/main_classes/tokenizer), [pinned model files](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41).
+- Windows `uv lock`, `uv sync --locked`, `uv lock --check`, `uv run --locked ruff check .`, `uv run --locked ruff format --check .` and `uv run --locked pytest -q` each exited 0. Pytest reported 58 passed and 18 PostgreSQL integration tests skipped because `BACKEND_TEST_DATABASE_URL` was unset.
+
+### Real CPU verification
+
+From the worktree on Windows, provision the revision once with the first smoke command, then use the offline smoke to verify that the cached model loads without network access.
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) '.local/uv'
+$env:HF_HOME = Join-Path (Get-Location) '.local/huggingface'
+$env:HF_HUB_DISABLE_IMPLICIT_TOKEN = '1'
+$env:HF_HUB_DISABLE_TELEMETRY = '1'
+uv sync --locked
+uv run --locked python -m scripts.smoke_embeddings
+$env:HF_HUB_OFFLINE = '1'
+uv run --locked python -m scripts.smoke_embeddings --offline
+```
+
+- Windows CPython 3.11.16, uv 0.12.21. Initial download used `uv run --locked python -c "from app.ai.embeddings.minilm import MiniLMEmbedder; print(len(MiniLMEmbedder().encode(['Model provisioning check'])[0]))"` (exit 0, printed `384`). Hugging Face fell back to HTTP and copies in its worktree cache. The offline smoke exited 0 and timed a six-vector batch at 0.152 s with maximum absolute norm error `4.41e-08`.
+- Linux x86-64, Debian Bookworm container, CPython 3.11.14 and uv 0.9.30. A clean locked installation and cached-model smoke exited 0. Six vectors took 0.251 s with maximum absolute norm error `5.18e-08`. The worktree and model cache were mounted read-only and the Linux package cache was under `.local/linux`.
+- Both smokes compared each batch row to independent single-input encoding, verified Unicode offsets and source locators, encoded a 256-token input and rejected a 257-token input before inference. Source chunk totals were 128, 128 and 37 tokens with special tokens included. Timings cover one warm synthetic batch per platform.
+
+```powershell
+$ragRoot = (Get-Location).Path
+$linuxCache = New-Item -ItemType Directory -Force -Path .local/linux
+$linuxImage = 'ghcr.io/astral-sh/uv@sha256:4f5d923c9dcea037f57bda425dd209f3ec643da2f0b74227f68d09dab0b3bb36'
+docker pull $linuxImage
+docker run --pull never --name eda-rag-p006-linux `
+  --mount "type=bind,source=$ragRoot,target=/work,readonly" `
+  --mount "type=bind,source=$($linuxCache.FullName),target=/eda-cache" `
+  --workdir /work --env UV_CACHE_DIR=/eda-cache/uv --env UV_PROJECT_ENVIRONMENT=/opt/eda-venv `
+  --env UV_LINK_MODE=copy --env HF_HOME=/eda-cache/hf --env HF_HUB_OFFLINE=1 `
+  --env PYTHONDONTWRITEBYTECODE=1 $linuxImage sh -ec 'uv --version && uv sync --locked && uv run --locked python -m scripts.smoke_embeddings --offline'
+```
+
+P0-06 is ready for Integration & QA. P0-08 waits for integrated P0-07.
+
+### P2-07 Ollama compatibility dependency
+
+P0 keeps the provider URL loopback-only. A Compose API container and an Ollama container have separate loopback interfaces. P2-07 must verify generation across that service boundary. If the setup uses a private Compose hostname, retain loopback as the default and allow only the hostname explicitly approved in operator configuration. Use direct HTTP with redirects disabled. The URL and allowlist must come from operator configuration and must never be accepted as API input.
