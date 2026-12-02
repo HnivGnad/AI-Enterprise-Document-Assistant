@@ -1,0 +1,34 @@
+{
+  "version": "p0-retrieval-pilot-v1",
+  "provenance": "Synthetic English policies and reviewed queries for the local demo",
+  "documents": [
+    {
+      "id": "travel",
+      "filename": "travel-policy.pdf",
+      "text": "Travel expense reports must be submitted within 14 calendar days of the return date. Employees must attach itemized receipts.",
+      "category": 1,
+      "locator": {"page_number": 1, "reference": null}
+    },
+    {
+      "id": "invoice",
+      "filename": "invoice-policy.txt",
+      "text": "Invoice approvals over $5,000 require sign-off from the Finance Director.",
+      "category": 1,
+      "locator": {"page_number": null, "reference": "paragraph:1"}
+    },
+    {
+      "id": "laptops",
+      "filename": "laptop-policy.txt",
+      "text": "Company laptops must use full-disk encryption. Report a lost laptop to the IT help desk within one hour.",
+      "category": 2,
+      "locator": {"page_number": null, "reference": "paragraph:1"}
+    }
+  ],
+  "queries": [
+    {"method": "bm25", "query": "itemized travel receipts", "document": "travel"},
+    {"method": "bm25", "query": "finance director sign-off", "document": "invoice"},
+    {"method": "semantic", "query": "What is the deadline for filing a travel expense report after returning?", "document": "travel"},
+    {"method": "semantic", "query": "How soon should I tell IT my laptop went missing?", "document": "laptops"},
+    {"method": "bm25", "query": "photosynthesis", "document": null}
+  ]
+}
