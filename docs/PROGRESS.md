@@ -21,8 +21,8 @@ The local P0 gate passed on 2026-12-02. Current phase is P1, and ML can start P1
 | P1-03 | DONE | ML handoff `35b20aef3cc165ccbad3576cedc2420b62afa9a4`. Independently trained and reloaded LR, NB and SVM twice. Validation macro F1 was 0.6411, 0.6102 and 0.6411, respectively. |
 | P1-04 | DONE | ML handoff `cdf79d353759cc4d63cc30afbf89ee06669f0e6e`. Ran a real CPU optimizer step and independently reloaded the saved six-class checkpoint offline. |
 | P1-05 | DONE | ML handoff `bd11454f984ee8e7e0485606af1db5371e54f844`. Reproduced all 54 CPU optimizer steps, checkpoint and metadata hashes, and validation macro F1 of 0.9441. |
-| P1-06 | IN_PROGRESS | Classical and DistilBERT models verified. Replay the controlled validation choices and verify frozen artifact hashes. |
-| P1-07 | TODO | See AGENTS.md §10. |
+| P1-06 | DONE | ML handoff `738881ae7de60dab721fe2e832035ec8d326cf97`. Replayed both variants, checked all six validation scores, and verified 28 artifact hashes. Validation selected `distilbert-739f713f69deadb7` at macro F1 0.9720 before held-out scoring. |
+| P1-07 | TODO | Validation selection accepted. Await the held-out report, model card, and local MLflow handoff. |
 | P1-08 | TODO | See AGENTS.md §10. |
 | P2-01 | TODO | See AGENTS.md §10. |
 | P2-02 | TODO | See AGENTS.md §10. |
