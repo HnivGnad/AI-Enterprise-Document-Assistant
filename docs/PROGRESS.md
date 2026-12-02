@@ -20,8 +20,8 @@ The local P0 gate passed on 2026-12-02. Current phase is P1, and ML can start P1
 | P1-02 | DONE | ML handoff `02dfb4b698f8d9595f3bf273dfbb86648451e28b`. Independently replayed the 144/36/36 split and checked 11,664 pairs. No family or normalized duplicate crossed partitions. |
 | P1-03 | DONE | ML handoff `35b20aef3cc165ccbad3576cedc2420b62afa9a4`. Independently trained and reloaded LR, NB and SVM twice. Validation macro F1 was 0.6411, 0.6102 and 0.6411, respectively. |
 | P1-04 | DONE | ML handoff `cdf79d353759cc4d63cc30afbf89ee06669f0e6e`. Ran a real CPU optimizer step and independently reloaded the saved six-class checkpoint offline. |
-| P1-05 | IN_PROGRESS | Pipeline accepted. Verify the committed full fine-tuning evidence by independently reproducing the checkpoint. |
-| P1-06 | TODO | See AGENTS.md §10. |
+| P1-05 | DONE | ML handoff `bd11454f984ee8e7e0485606af1db5371e54f844`. Reproduced all 54 CPU optimizer steps, checkpoint and metadata hashes, and validation macro F1 of 0.9441. |
+| P1-06 | IN_PROGRESS | Classical and DistilBERT models verified. Replay the controlled validation choices and verify frozen artifact hashes. |
 | P1-07 | TODO | See AGENTS.md §10. |
 | P1-08 | TODO | See AGENTS.md §10. |
 | P2-01 | TODO | See AGENTS.md §10. |
