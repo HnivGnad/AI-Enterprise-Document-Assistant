@@ -9,12 +9,13 @@ from sqlalchemy.orm import Session
 
 from app.core.database import DatabaseConfigurationError, database_engine
 from app.core.document_storage import LocalDocumentStorage
+from app.core.document_upload import DOCUMENTS_PATH, document_max_upload_bytes
 from app.models.db import Document, DocumentStatus
 from app.schemas.documents import DocumentErrorResponse, DocumentList, DocumentResponse
 from app.services.documents import DocumentError, DocumentService
 
 router = APIRouter(
-    prefix="/api/v1/documents",
+    prefix=DOCUMENTS_PATH,
     tags=["documents"],
     responses={
         422: {"model": DocumentErrorResponse, "description": "Invalid document request"}
@@ -25,9 +26,7 @@ router = APIRouter(
 def document_service():
     root = Path(os.environ.get("DOCUMENT_STORAGE_ROOT", ".local/documents"))
     try:
-        max_bytes = int(os.environ.get("DOCUMENT_MAX_UPLOAD_BYTES", "20971520"))
-        if max_bytes < 1:
-            raise ValueError
+        max_bytes = document_max_upload_bytes()
     except ValueError:
         raise HTTPException(503, "Document service unavailable") from None
     try:

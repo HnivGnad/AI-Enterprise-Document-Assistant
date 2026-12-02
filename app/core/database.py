@@ -13,7 +13,7 @@ class DatabaseConfigurationError(ValueError):
 def database_url() -> URL:
     try:
         url = make_url(os.environ.get("DATABASE_URL", ""))
-    except ArgumentError:
+    except (ArgumentError, ValueError):
         raise DatabaseConfigurationError(
             "Configure a PostgreSQL database URL"
         ) from None
