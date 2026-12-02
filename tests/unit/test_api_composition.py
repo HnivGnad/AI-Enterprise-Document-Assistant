@@ -1,7 +1,9 @@
 import pytest
 
 
-@pytest.mark.parametrize("path", ["/api/v1/search", "/api/v1/chat"])
+@pytest.mark.parametrize(
+    "path", ["/api/v1/search", "/api/v1/chat", "/api/v1/summarize"]
+)
 def test_api_router_is_exposed_by_public_app(request_api, path):
     response = request_api("GET", "/openapi.json")
 
