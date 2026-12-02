@@ -33,15 +33,17 @@ All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"
 | `DELETE /documents/{id}` | Persists `DELETING` before vector, file and database cleanup. Returns `204` once cleanup succeeds. A failed attempt can be retried. | P0 |
 | `POST /documents/{id}/reindex` | Checks the stored source hash and idempotently rebuilds chunks and vectors. Returns `200` with resulting metadata or `409` while deletion is in progress. `503` indicates unavailable indexing. | P0 |
 | `POST /search` | Accepts `query`, `method` (`bm25` or `semantic`), `top_k` (1–50) and optional `filters` by `document_ids` and `category`. Returns `{hits}` with ranked results, document and chunk UUIDs and authoritative excerpts and locators. Locator fields are `page_number` and `reference`. Classification populates category in P1. | P0/P1/P2 |
-| `POST /chat` | Accepts `question` and optional search `filters`. Returns `answer`, `citations`, `abstained` and `latency_ms`. A citation includes document and chunk UUIDs, filename, locator and verbatim excerpt. The service revalidates that the source is `READY` with the same filter and embedding revision. Insufficient evidence returns `200` with an empty citation list. Unavailable generation returns `503`. Conversation IDs follow with P1 history. | P0/P1 |
-| `POST /classify` | Text → category, confidence and model version. | P1 |
-| `GET /conversations`, `GET /conversations/{id}` | Conversation list or a conversation with ordered messages and citations. | P1 |
+| `POST /chat` | Accepts `question` and optional search `filters`. For history, set `create_conversation: true` or provide `conversation_id`. The response includes `answer`, `citations`, `abstained`, `latency_ms` and nullable `conversation_id`. A citation records document and chunk UUIDs, filename, locator and a verified verbatim excerpt. Insufficient evidence returns `200` with an empty citation list. An unknown conversation returns `404`, conflicting history options return `422`, and unavailable generation returns `503`. | P0/P1 |
+| `POST /classify` | Accepts `text` up to 32,768 characters. Returns `category_id`, `category`, `confidence` and `model_version`. An unconfigured or unavailable classifier returns `503`. | P1 |
+| `GET /conversations`, `GET /conversations/{id}` | Returns `{items, offset, limit, total}` or a conversation with ordered user and assistant messages. Assistant messages save citations and latency. Conversations retain independent histories for display. Generation uses the current question and retrieved evidence. | P1 |
 | `POST /summarize` | Document ID → grounded summary with source citations or explicit insufficiency. | P2 |
 | `GET /metrics` | Aggregate operational and experiment measurements without sensitive content. | P2 |
 
 Use `404` for missing entities, `409` for conflicts such as duplicate hashes, `413` for oversized uploads, `415` for unsupported media, `422` for invalid requests and `503` for unavailable dependencies or models. Keep error details sanitized and stable for the client. Bound pagination, top-k, lengths and timeouts. Record concrete schema and error examples in OpenAPI when each endpoint is built.
 
 Document upload applies the configured per-file limit and a total request limit of that value plus 64 KiB for multipart framing. The total limit applies to both declared and streamed body sizes.
+
+Set `CLASSIFIER_ARTIFACT_DIR` to the verified, trusted local classifier directory. With classification configured, indexing persists the category, confidence and classifier version before publishing `READY`, and writes the category into the Qdrant payload. An unavailable configured classifier returns a sanitized `503` and leaves a retryable document. With the setting unset, ordinary upload and reindex continue and existing classification is preserved.
 
 PDF extraction uses an isolated process with a 30-second deadline, a 1,000-page limit and a 2,000,000-character extraction limit. These limits return sanitized `422` errors before persistence. Native peak memory has no separate cap.
 
