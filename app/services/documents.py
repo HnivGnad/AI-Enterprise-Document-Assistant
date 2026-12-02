@@ -7,14 +7,15 @@ from uuid import UUID, uuid4
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.ai.preprocessing.parsing import DOCX, PDF, TXT, ParseError, parse_document
 from app.core.document_storage import LocalDocumentStorage
 from app.models.db import Document, DocumentStatus
 from app.repositories.documents import DocumentRepository
 
 MEDIA_TYPES = {
-    ".pdf": "application/pdf",
-    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ".txt": "text/plain",
+    ".pdf": PDF,
+    ".docx": DOCX,
+    ".txt": TXT,
 }
 INVALID_FILENAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]')
 RESERVED_FILENAME = re.compile(
@@ -77,6 +78,11 @@ class DocumentService:
     ) -> Document:
         media_type = upload_media_type(filename, content_type)
         size, file_hash = measure_upload(source, self.max_bytes)
+        try:
+            parse_document(source, media_type)
+        except ParseError as error:
+            raise DocumentError(422, str(error)) from None
+        source.seek(0)
         document_id = uuid4()
         document = Document(
             id=document_id,

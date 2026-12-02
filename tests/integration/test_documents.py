@@ -121,3 +121,23 @@ def test_upload_rolls_back_database_reservation_on_storage_failure(
 
     retry = request_api("POST", DOCUMENTS, files=files)
     assert retry.status_code == 201
+
+
+@pytest.mark.parametrize(
+    "name, media, content",
+    [
+        ("fake.pdf", "application/pdf", b"%PDF-1.7\ncorrupt"),
+        (
+            "fake.docx",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            b"corrupt",
+        ),
+        ("blank.txt", "text/plain", b"  \n\t"),
+    ],
+)
+def test_rejects_unparseable_upload(
+    upload_environment, request_api, name, media, content
+):
+    result = request_api("POST", DOCUMENTS, files={"file": (name, content, media)})
+    assert result.status_code == 422
+    assert not list(upload_environment.iterdir())
