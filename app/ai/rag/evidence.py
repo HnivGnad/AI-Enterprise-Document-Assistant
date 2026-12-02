@@ -2,6 +2,7 @@ import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import islice
 
 from app.schemas.search import SearchHit
 
@@ -12,12 +13,27 @@ SYSTEM_PROMPT = (
 )
 PROMPT_BUDGET_BYTES = 3000
 MAX_EVIDENCE_SPANS = 12
+_MAX_SPANS_PER_HIT = 12
 
 
 @dataclass(frozen=True)
 class EvidenceSpan:
     text: str
     hit: SearchHit
+
+
+def extract_spans(hits: Sequence[SearchHit]) -> list[EvidenceSpan]:
+    spans = []
+    for hit in hits:
+        sentences = (
+            trimmed
+            for sentence in re.split(r"(?<=[.!?])\s+|\n+", hit.excerpt)
+            if (trimmed := sentence.strip())
+        )
+        spans.extend(
+            EvidenceSpan(text, hit) for text in islice(sentences, _MAX_SPANS_PER_HIT)
+        )
+    return spans
 
 
 def _serialize(question: str, evidence: dict[str, EvidenceSpan]) -> str:
@@ -34,21 +50,18 @@ def _serialize(question: str, evidence: dict[str, EvidenceSpan]) -> str:
 
 
 def assemble_evidence(
-    question: str, hits: Sequence[SearchHit]
+    question: str, spans: Sequence[EvidenceSpan]
 ) -> tuple[str, dict[str, EvidenceSpan]]:
     evidence: dict[str, EvidenceSpan] = {}
     prompt = _serialize(question, evidence)
-    for hit in hits:
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", hit.excerpt):
-            if not (sentence := sentence.strip()):
-                continue
-            source_id = f"S{len(evidence) + 1}"
-            evidence[source_id] = EvidenceSpan(sentence, hit)
-            candidate = _serialize(question, evidence)
-            if len(candidate.encode("utf-8")) > PROMPT_BUDGET_BYTES:
-                del evidence[source_id]
-                continue
-            prompt = candidate
-            if len(evidence) == MAX_EVIDENCE_SPANS:
-                return prompt, evidence
+    for span in spans:
+        source_id = f"S{len(evidence) + 1}"
+        evidence[source_id] = span
+        candidate = _serialize(question, evidence)
+        if len(candidate.encode("utf-8")) > PROMPT_BUDGET_BYTES:
+            del evidence[source_id]
+            continue
+        prompt = candidate
+        if len(evidence) == MAX_EVIDENCE_SPANS:
+            break
     return prompt, evidence

@@ -7,7 +7,7 @@ from app.ai.retrieval.dense import dense_scores
 from app.models.db import Document, DocumentChunk
 from app.repositories.documents import DocumentRepository
 from app.repositories.vectors import QdrantVectorStore, VectorUnavailable
-from app.schemas.search import SearchHit, SearchRequest, SourceLocator
+from app.schemas.search import SearchHit, SearchMethod, SearchRequest, SourceLocator
 from app.services.document_indexing import EmbeddingProvider
 
 
@@ -32,24 +32,22 @@ class SearchService:
 
         ranked.sort(key=lambda candidate: (-candidate[0], candidate[2].id))
         return [
-            SearchHit(
-                document_id=document.id,
-                chunk_id=chunk.id,
-                filename=document.filename,
-                excerpt=chunk.content,
-                locator=SourceLocator(
-                    page_number=chunk.page_number, reference=chunk.locator
-                )
-                if chunk.page_number is not None or chunk.locator is not None
-                else None,
-                rank=rank,
-                score=score,
-                method=request.method,
-            )
+            _search_hit(document, chunk, request.method, rank, score)
             for rank, (score, document, chunk) in enumerate(
                 ranked[: request.top_k], start=1
             )
         ]
+
+    def confirm_source(
+        self, request: SearchRequest, hit: SearchHit, excerpt: str
+    ) -> SearchHit | None:
+        revision = self._embedder().model_revision
+        for document, chunk in self._ready_chunks(
+            request, [hit.chunk_id], revision=revision
+        ):
+            if document.id == hit.document_id and excerpt in chunk.content:
+                return _search_hit(document, chunk, hit.method, hit.rank, hit.score)
+        return None
 
     def _ready_chunks(
         self,
@@ -94,3 +92,24 @@ class SearchService:
                 )
             )
         return ranked
+
+
+def _search_hit(
+    document: Document,
+    chunk: DocumentChunk,
+    method: SearchMethod,
+    rank: int,
+    score: float,
+) -> SearchHit:
+    return SearchHit(
+        document_id=document.id,
+        chunk_id=chunk.id,
+        filename=document.filename,
+        excerpt=chunk.content,
+        locator=SourceLocator(page_number=chunk.page_number, reference=chunk.locator)
+        if chunk.page_number is not None or chunk.locator is not None
+        else None,
+        rank=rank,
+        score=score,
+        method=method,
+    )
