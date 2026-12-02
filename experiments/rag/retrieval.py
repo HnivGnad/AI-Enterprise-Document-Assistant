@@ -12,6 +12,7 @@ from time import perf_counter
 import torch
 
 from app.ai.embeddings.minilm import MiniLMEmbedder
+from app.ai.retrieval.rerank import RERANKER_MODEL, RERANKER_REVISION
 from app.schemas.search import SearchRequest
 from experiments.rag.lab import VARIANTS, LabIndex, indexed_lab
 from experiments.rag.pilot import PILOT_PATH, Case, load_pilot
@@ -77,15 +78,24 @@ def percentile(samples: list[float], fraction: float) -> float:
 
 def benchmark(lab: LabIndex, cases: list[Case], method: str, *, repeat: int) -> dict:
     requests = [
-        SearchRequest(query=case.question, method=method, top_k=K, filters=lab.filters)
+        SearchRequest(
+            query=case.question,
+            method="hybrid" if method in {"rrf", "rerank"} else method,
+            rerank=method == "rerank",
+            top_k=K,
+            filters=lab.filters,
+        )
         for case in cases
     ]
-    lab.search.search(requests[0])
+    lab.search.search_result(requests[0])
     samples, rows = [], []
     for iteration in range(repeat):
         for case, request in zip(cases, requests, strict=True):
             started = perf_counter()
-            hits = lab.search.search(request)
+            result = lab.search.search_result(request)
+            if result.fallback:
+                raise RuntimeError(f"Benchmark entered fallback: {result.fallback}")
+            hits = result.hits
             elapsed = (perf_counter() - started) * 1000
             samples.append(elapsed)
             if not iteration:
@@ -111,6 +121,9 @@ def main() -> None:
     parser.add_argument("--split", choices=["dev", "held_out"], default="dev")
     parser.add_argument("--variant", choices=VARIANTS, action="append")
     parser.add_argument("--repeat", type=int, choices=range(1, 11), default=3)
+    parser.add_argument(
+        "--method", choices=["bm25", "semantic", "rrf", "rerank"], action="append"
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     torch.set_num_threads(2)
@@ -130,6 +143,7 @@ def main() -> None:
         "device": str(torch.__version__) + " CPU, two threads",
         "platform": platform.platform(),
         "excluded": {"CH-03": "384 tokens exceed the pinned model's 256-token limit"},
+        "reranker": {"model": RERANKER_MODEL, "revision": RERANKER_REVISION},
         "variants": {},
     }
     cases = [case for case in pilot.cases if case.split == args.split]
@@ -147,7 +161,7 @@ def main() -> None:
                 "index_seconds": round(lab.indexed_seconds, 3),
                 "methods": {
                     method: benchmark(lab, cases, method, repeat=args.repeat)
-                    for method in ("bm25", "semantic")
+                    for method in (args.method or ("bm25", "semantic"))
                 },
             }
             print(

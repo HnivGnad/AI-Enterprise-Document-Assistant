@@ -3,10 +3,11 @@ from uuid import UUID, uuid4
 from qdrant_client import models
 from sqlalchemy.orm import Session
 
+from app.ai.retrieval.rerank import CrossEncoderReranker, RerankerUnavailable
 from app.api.v1.documents import embedding_provider, vector_store
 from app.models.db import Document, DocumentStatus
 from app.repositories.documents import DocumentRepository
-from app.repositories.vectors import COLLECTION
+from app.repositories.vectors import COLLECTION, VectorUnavailable
 
 
 def test_retrieval_pilot_over_real_index(rag_client, pilot_corpus):
@@ -129,8 +130,49 @@ def test_search_rejects_invalid_query_and_bounds(rag_client):
         {"query": "  "},
         {"query": "receipts", "top_k": 51},
         {"query": "x " * 260, "method": "semantic"},
-        {"query": "receipts", "method": "hybrid"},
+        {"query": "receipts", "method": "other"},
     ):
         assert rag_client.post("/api/v1/search", json=body).status_code == 422
     requests = rag_client.get("/openapi.json").json()["paths"]
     assert "503" in requests["/api/v1/search"]["post"]["responses"]
+
+
+def test_hybrid_and_reranker_fallback_use_current_sql_hits(
+    rag_client, pilot_corpus, monkeypatch
+):
+    documents, _ = pilot_corpus
+    travel = documents["travel"]["uuid"]
+    body = {
+        "method": "hybrid",
+        "query": "itemized travel receipts",
+        "top_k": 1,
+        "filters": {"document_ids": [travel]},
+    }
+    response = rag_client.post("/api/v1/search", json=body)
+    assert response.status_code == 200, response.text
+    (hit,) = response.json()["hits"]
+    assert hit["document_id"] == travel and hit["method"] == "hybrid"
+
+    def unavailable(*args):
+        raise RerankerUnavailable("fixture")
+
+    monkeypatch.setattr(CrossEncoderReranker, "score", unavailable)
+    response = rag_client.post("/api/v1/search", json={**body, "rerank": True})
+    assert response.json() == {"hits": [hit], "fallback": "reranker_unavailable"}
+
+    from app.services.search import SearchService
+
+    def dense_unavailable(*args):
+        raise VectorUnavailable("fixture")
+
+    monkeypatch.setattr(SearchService, "_semantic", dense_unavailable)
+    response = rag_client.post("/api/v1/search", json=body)
+    assert response.status_code == 200, response.text
+    assert response.json()["fallback"] == "dense_unavailable"
+    assert response.json()["hits"][0]["method"] == "bm25"
+    assert (
+        rag_client.post(
+            "/api/v1/search", json={**body, "query": "photosynthesis"}
+        ).status_code
+        == 503
+    )

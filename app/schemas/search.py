@@ -1,9 +1,10 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SearchMethod = Literal["bm25", "semantic"]
+SearchMethod = Literal["bm25", "semantic", "hybrid"]
+SearchFallback = Literal["dense_unavailable", "reranker_unavailable"]
 QueryText = Annotated[str, Field(min_length=1, max_length=1000)]
 
 
@@ -21,6 +22,13 @@ class SearchRequest(BaseModel):
     method: SearchMethod = "bm25"
     top_k: int = Field(default=5, ge=1, le=50)
     filters: SearchFilters = Field(default_factory=SearchFilters)
+    rerank: bool = False
+
+    @model_validator(mode="after")
+    def reranking_requires_hybrid(self) -> "SearchRequest":
+        if self.rerank and self.method != "hybrid":
+            raise ValueError("Reranking requires hybrid search")
+        return self
 
 
 class SourceLocator(BaseModel):
@@ -41,3 +49,4 @@ class SearchHit(BaseModel):
 
 class SearchResponse(BaseModel):
     hits: list[SearchHit]
+    fallback: SearchFallback | None = None

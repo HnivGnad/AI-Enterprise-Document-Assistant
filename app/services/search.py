@@ -2,13 +2,26 @@ from collections.abc import Callable, Sequence
 from itertools import islice
 from uuid import UUID
 
+from app.ai.embeddings.minilm import EmbeddingUnavailable
 from app.ai.retrieval.bm25 import bm25
 from app.ai.retrieval.dense import dense_scores
+from app.ai.retrieval.rerank import Reranker, RerankerUnavailable, local_reranker
+from app.ai.retrieval.rrf import reciprocal_rank_fusion
 from app.models.db import Document, DocumentChunk
 from app.repositories.documents import DocumentRepository
 from app.repositories.vectors import QdrantVectorStore, VectorUnavailable
-from app.schemas.search import SearchHit, SearchMethod, SearchRequest, SourceLocator
+from app.schemas.search import (
+    SearchFallback,
+    SearchHit,
+    SearchMethod,
+    SearchRequest,
+    SearchResponse,
+    SourceLocator,
+)
 from app.services.document_indexing import EmbeddingProvider
+
+RankedChunk = tuple[float, Document, DocumentChunk]
+BRANCH_CANDIDATES = 20
 
 
 class SearchService:
@@ -17,26 +30,79 @@ class SearchService:
         repository: DocumentRepository,
         embedder: Callable[[], EmbeddingProvider],
         vector_store: Callable[[], QdrantVectorStore],
+        reranker: Callable[[], Reranker] = local_reranker,
     ) -> None:
         self._repository = repository
         self._embedder = embedder
         self._vector_store = vector_store
+        self._reranker = reranker
 
     def search(self, request: SearchRequest) -> list[SearchHit]:
-        if request.method == "bm25":
-            rows = self._ready_chunks(request)
-            scores = bm25(request.query, [chunk.content for _, chunk in rows])
-            ranked = [(score, *rows[index]) for index, score in scores.items()]
-        else:
+        return self.search_result(request).hits
+
+    def search_result(self, request: SearchRequest) -> SearchResponse:
+        method = request.method
+        fallback: SearchFallback | None = None
+        if method == "bm25":
+            ranked = self._lexical(request)
+        elif method == "semantic":
             ranked = self._semantic(request)
+        else:
+            ranked, fallback = self._hybrid(request)
+            if fallback == "dense_unavailable":
+                method = "bm25"
 
         ranked.sort(key=lambda candidate: (-candidate[0], candidate[2].id))
-        return [
-            _search_hit(document, chunk, request.method, rank, score)
+        hits = [
+            _search_hit(document, chunk, method, rank, score)
             for rank, (score, document, chunk) in enumerate(
                 ranked[: request.top_k], start=1
             )
         ]
+        if fallback is not None:
+            return SearchResponse(hits=hits, fallback=fallback)
+        return SearchResponse(hits=hits)
+
+    def _lexical(self, request: SearchRequest) -> list[RankedChunk]:
+        rows = self._ready_chunks(request)
+        scores = bm25(request.query, [chunk.content for _, chunk in rows])
+        return [(score, *rows[index]) for index, score in scores.items()]
+
+    def _hybrid(
+        self, request: SearchRequest
+    ) -> tuple[list[RankedChunk], SearchFallback | None]:
+        lexical = self._lexical(request)
+        try:
+            semantic = self._semantic(request)
+        except (EmbeddingUnavailable, VectorUnavailable):
+            if not lexical:
+                raise
+            return lexical, "dense_unavailable"
+
+        window = max(BRANCH_CANDIDATES, request.top_k)
+        rankings = []
+        for branch in (lexical, semantic):
+            branch.sort(key=lambda row: (-row[0], row[2].id))
+            rankings.append([chunk.id for _, _, chunk in branch[:window]])
+        scores = reciprocal_rank_fusion(rankings)
+        ranked = [
+            (scores[chunk.id], doc, chunk)
+            for doc, chunk in self._ready_chunks(request, list(scores))
+        ]
+        if not request.rerank or not ranked:
+            return ranked, None
+        ranked.sort(key=lambda row: (-row[0], row[2].id))
+        candidates = ranked[:window]
+        try:
+            reranked = self._reranker().score(
+                request.query, [chunk.content for _, _, chunk in candidates]
+            )
+        except RerankerUnavailable:
+            return ranked, "reranker_unavailable"
+        return [
+            (score, document, chunk)
+            for score, (_, document, chunk) in zip(reranked, candidates, strict=True)
+        ], None
 
     def confirm_source(
         self, request: SearchRequest, hit: SearchHit, excerpt: str

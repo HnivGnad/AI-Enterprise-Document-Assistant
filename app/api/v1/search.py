@@ -39,10 +39,11 @@ router = APIRouter(prefix="/api/v1/search", tags=["search"])
 @router.post(
     "",
     response_model=SearchResponse,
+    response_model_exclude_unset=True,
     responses={
         422: {"model": DocumentErrorResponse},
         503: {"model": DocumentErrorResponse},
     },
 )
 def search(request: SearchRequest, service: SearchDependency) -> SearchResponse:
-    return SearchResponse(hits=service.search(request))
+    return service.search_result(request)
