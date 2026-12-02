@@ -6,7 +6,7 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 |---|---|---|
 | P0-01 | DONE | Locked Python environment, FastAPI liveness and OpenAPI smoke, lint and unit test. See verification below. |
 | P0-02 | DONE | Backend handoff `b9f9813c4f3d8f8ef646d0f4105b4ac6ec3959d7`. Revision `0001` upgrade and downgrade, live PostgreSQL readiness, and 3 tests passed on integration. P0-03 can proceed. |
-| P0-03 | TODO | See AGENTS.md §10. |
+| P0-03 | DONE | Backend handoff `13e9c020f881ea401bbd8188e601cdba0f5a20df`. Document upload, list, detail, delete, deduplication, and failure recovery passed against PostgreSQL. P0-04 can proceed. |
 | P0-04 | TODO | See AGENTS.md §10. |
 | P0-05 | TODO | See AGENTS.md §10. |
 | P0-06 | TODO | See AGENTS.md §10. |

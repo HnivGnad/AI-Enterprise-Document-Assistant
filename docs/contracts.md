@@ -20,9 +20,10 @@ All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"
 
 | Route | Request and successful result | Delivery |
 |---|---|---|
-| `POST /documents` | Multipart file. Return document ID and lifecycle status. Validate format, size, safe name and hash. | P0 |
-| `GET /documents`, `GET /documents/{id}` | Paginated list with status/category filters or a single document. Return document metadata and processing status. Category applies once classification lands. | P0/P1 |
-| `DELETE /documents/{id}`, `POST /documents/{id}/reindex` | Remove data and index entries or rebuild idempotently from the stored source. Include cleanup and consistency tests. | P0 |
+| `POST /documents` | Multipart `file`. Returns `201` with document metadata in `PENDING` at the P0-03 skeleton. Validates the filename, media type, file size and hash. Parse validation follows in P0-04. | P0 |
+| `GET /documents`, `GET /documents/{id}` | Returns `{items, offset, limit, total}` with optional `status` and `category` filters, or a single document with processing status. Responses omit the storage path and hash. Classification populates category in P1. | P0/P1 |
+| `DELETE /documents/{id}` | Returns `204` after cleanup. Persists `DELETING` before cleanup so a failed attempt can be retried. Vector cleanup follows in P0-07. | P0 |
+| `POST /documents/{id}/reindex` | Rebuild idempotently from stored source. Include cleanup and consistency tests. | P0 |
 | `POST /search` | Query, method, top-k and optional filters → ordered hits with document/chunk UUIDs, filename, excerpt, locator, rank, score and method. BM25 and dense ship first. Category, RRF and reranking follow their roadmap. | P0/P1/P2 |
 | `POST /chat` | Question and optional conversation ID → answer, citations, abstention, latency and optional conversation ID. Citation fields are document/chunk UUIDs, filename, locator and excerpt. | P0/P1 |
 | `POST /classify` | Text → category, confidence and model version. | P1 |
