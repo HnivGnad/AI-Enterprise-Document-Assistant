@@ -41,4 +41,6 @@ Use `404` for missing entities, `409` for conflicts such as duplicate hashes, `4
 
 Document upload applies the configured per-file limit and a total request limit of that value plus 64 KiB for multipart framing. The total limit applies to both declared and streamed body sizes.
 
+PDF extraction uses an isolated process with a 30-second deadline, a 1,000-page limit and a 2,000,000-character extraction limit. These limits return sanitized `422` errors before persistence. Native peak memory has no separate cap.
+
 Consumer tests validate fields rather than coupling to implementation classes. A breaking schema, locator, scoring or artifact change requires a coordinated change owned by Integration and reviewed by the provider and affected consumers before merging.

@@ -11,7 +11,7 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 | P0-05 | DONE | Backend handoff `980f6d86424510e94bd8c17b38c73698603bbfe7`. Deterministic chunks, persisted source locators, failure recovery, and cascading delete passed. P0-06 can proceed. |
 | P0-06 | DONE | RAG handoff `e794970a52b72238968d7075bbaa0760e53ec42f`. Pinned MiniLM passed real CPU batch encoding, token-limit checks and offline reload. P0-07 can proceed. |
 | P0-07 | DONE | Backend handoff `2706b38efa4e5c74febce6e24d5bfb3f3cca2b81`. Upload, reindex, delete, stale candidate exclusion and failure recovery passed with real PostgreSQL, Qdrant and cached MiniLM. P0-08 can proceed. |
-| P0-08 | TODO | See AGENTS.md §10. |
+| P0-08 | IN_PROGRESS | RAG handoff `cd5ea2723b443121885e1967e72046700c15e562` is merged. Both methods and stale-candidate checks passed in the test app. Normal FastAPI startup still needs search-router registration and a live API check. See the [integration log](workers/integration.md). |
 | P0-09 | DONE | RAG handoff `5fc0eb5bfaa630cd3c021bef435b066c8bc70643`. Adapter tests and real CPU generation with a pinned Ollama model passed. P0-10 also requires P0-08. |
 | P0-10 | TODO | See AGENTS.md §10. |
 | P0-11 | TODO | See AGENTS.md §10. |
@@ -46,4 +46,5 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 
 - Docker Desktop 4.93.0 is reachable from the owning Windows account. The integration-only PostgreSQL 17.12 container accepts connections at `127.0.0.1:5415`.
 - Locked environment setup, lockfile check, Ruff lint and format, one foundation test, and live `/health` and OpenAPI on `127.0.0.1:8015` passed. See the [integration log](workers/integration.md) for the commands and handoff status.
-- The P0-02/P0-03 follow-up `5fb56ee223492d9e5ed6d45cb62a38db1a0f8dc3` passed 71 tests and live upload limit checks with both `Content-Length` and chunked requests. PDF extraction resource bounds remain open for the P0 gate.
+- The P0-02/P0-03 follow-up `5fb56ee223492d9e5ed6d45cb62a38db1a0f8dc3` passed 71 tests and live upload limit checks with both `Content-Length` and chunked requests.
+- The P0-04 follow-up `a5b597261dc574a06b4be67b1d6e9029dd585db9` passed 94 tests, including bounded PDF extraction and rejection without persistence. Native peak memory has no separate cap.

@@ -1,3 +1,4 @@
+from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from uuid import UUID, uuid4, uuid5
@@ -9,10 +10,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.ai.preprocessing import chunking
+from app.ai.preprocessing import chunking, parsing
 from app.ai.preprocessing.parsing import DOCX, PDF
 from app.core.document_storage import LocalDocumentStorage
-from app.models.db import DocumentChunk
+from app.models.db import Document, DocumentChunk
 
 DOCUMENTS = "/api/v1/documents"
 
@@ -291,3 +292,37 @@ def test_multipart_body_overhead_is_allowed_at_exact_file_limit(
     assert int(response.request.headers["content-length"]) > len(payload)
     assert response.status_code == 201
     assert response.json()["size_bytes"] == len(payload)
+
+
+@pytest.mark.parametrize(
+    "limit_name, limit, detail",
+    [
+        ("MAX_PDF_PAGES", 1, "PDF document exceeds the page limit"),
+        ("MAX_PDF_TEXT_CHARS", 8, "PDF document exceeds the extracted text limit"),
+    ],
+)
+def test_pdf_limits_return_422_without_persisting_upload(
+    upload_environment, postgres, request_api, monkeypatch, limit_name, limit, detail
+):
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((72, 72), "Policy")
+        pdf.new_page().insert_text((72, 72), f"Private entry {uuid4().hex}")
+        payload = pdf.tobytes()
+    monkeypatch.setattr(parsing, limit_name, limit)
+
+    result = request_api(
+        "POST", DOCUMENTS, files={"file": ("policy.pdf", payload, PDF)}
+    )
+
+    assert result.status_code == 422
+    assert result.json() == {"detail": detail}
+    assert not list(upload_environment.iterdir())
+    with Session(postgres) as session:
+        assert (
+            session.scalar(
+                select(Document.id).where(
+                    Document.file_hash == sha256(payload).hexdigest()
+                )
+            )
+            is None
+        )
