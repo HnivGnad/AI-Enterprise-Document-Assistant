@@ -33,3 +33,19 @@ No family or normalized duplicate crosses splits. The audit compared 11,664
 cross-split pairs, with maximum word Jaccard 0.35 against a 0.50 cutoff.
 The audit does not measure semantic paraphrase similarity. P1-03 and P1-04
 are eligible.
+
+## P1-03 · 2026-12-02 · IN_PROGRESS
+
+Depends on the frozen grouped P1-02 split.
+
+## P1-03 · DONE
+
+`uv run --locked python -m ml.training.train_baseline KIND` exited 0 for
+`lr`, `nb`, and `svm`. Each fit used 144 train rows, verified joblib reload
+prediction parity, and scored 36 validation rows. Accuracy / macro F1 was
+0.6667 / 0.6411 for LR, 0.6111 / 0.6102 for NB, and 0.6667 / 0.6411 for
+SVM. Serialized artifacts total 56,049 / 49,409 / 55,775 bytes, respectively,
+including metadata. Warm single-document P95 was 0.748 / 0.681 / 0.728 ms.
+SVM has no probability output. Validation JSON and model files are under the
+ignored `artifacts/models/` tree. Ruff and the split tests exited 0.
+The held-out set was reserved for P1-07. P1-04 is the next ordered task.
