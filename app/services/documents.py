@@ -1,15 +1,29 @@
 import re
+from collections.abc import Iterable
 from hashlib import sha256
 from pathlib import PurePosixPath
 from typing import BinaryIO
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.ai.preprocessing.parsing import DOCX, PDF, TXT, ParseError, parse_document
+from app.ai.preprocessing.chunking import (
+    ChunkTokenizer,
+    LocalTokenizer,
+    PreprocessingError,
+    build_chunks,
+)
+from app.ai.preprocessing.parsing import (
+    DOCX,
+    PDF,
+    TXT,
+    ParsedSection,
+    ParseError,
+    parse_document,
+)
 from app.core.document_storage import LocalDocumentStorage
-from app.models.db import Document, DocumentStatus
+from app.models.db import Document, DocumentChunk, DocumentStatus
 from app.repositories.documents import DocumentRepository
 
 MEDIA_TYPES = {
@@ -66,12 +80,17 @@ def measure_upload(source: BinaryIO, max_bytes: int) -> tuple[int, str]:
 
 class DocumentService:
     def __init__(
-        self, session: Session, storage: LocalDocumentStorage, max_bytes: int
+        self,
+        session: Session,
+        storage: LocalDocumentStorage,
+        max_bytes: int,
+        tokenizer: ChunkTokenizer | None = None,
     ) -> None:
         self.session = session
         self.repository = DocumentRepository(session)
         self.storage = storage
         self.max_bytes = max_bytes
+        self.tokenizer = tokenizer if tokenizer is not None else LocalTokenizer()
 
     def upload(
         self, filename: str, content_type: str | None, source: BinaryIO
@@ -79,7 +98,7 @@ class DocumentService:
         media_type = upload_media_type(filename, content_type)
         size, file_hash = measure_upload(source, self.max_bytes)
         try:
-            parse_document(source, media_type)
+            sections = parse_document(source, media_type)
         except ParseError as error:
             raise DocumentError(422, str(error)) from None
         source.seek(0)
@@ -104,6 +123,42 @@ class DocumentService:
             raise
         self.storage.save(document_id, source)
         # A connection loss at commit can leave its outcome unknown. Retain the source.
+        self.session.commit()
+        return self.prepare_chunks(document_id, sections)
+
+    def prepare_chunks(
+        self, document_id: UUID, sections: Iterable[ParsedSection]
+    ) -> Document:
+        document = self.get(document_id, for_update=True)
+        if document.status == DocumentStatus.PROCESSING:
+            return document
+        if document.status not in (DocumentStatus.PENDING, DocumentStatus.FAILED):
+            raise DocumentError(
+                409, "Document cannot be processed in its current state"
+            )
+
+        try:
+            chunks = build_chunks(sections, self.tokenizer)
+        except PreprocessingError:
+            document.status = DocumentStatus.FAILED
+            document.error_message = "Document text could not be prepared for indexing"
+        else:
+            self.session.add_all(
+                DocumentChunk(
+                    id=uuid5(document_id, f"chunk:{index}"),
+                    document_id=document_id,
+                    chunk_index=index,
+                    content=chunk.text,
+                    page_number=chunk.page_number,
+                    locator=chunk.locator,
+                )
+                for index, chunk in enumerate(chunks)
+            )
+            document.status = DocumentStatus.PROCESSING
+            document.error_message = None
+
+        self.session.flush()
+        self.session.refresh(document)
         self.session.commit()
         return document
 

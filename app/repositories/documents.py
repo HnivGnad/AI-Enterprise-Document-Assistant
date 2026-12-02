@@ -11,7 +11,12 @@ class DocumentRepository:
         self.session = session
 
     def get(self, document_id: UUID, *, for_update: bool = False) -> Document | None:
-        return self.session.get(Document, document_id, with_for_update=for_update)
+        return self.session.get(
+            Document,
+            document_id,
+            with_for_update=for_update,
+            populate_existing=for_update,
+        )
 
     def list(
         self,
