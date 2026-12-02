@@ -26,8 +26,8 @@ The local P0 gate passed on 2026-12-02 and the local P1 gate passed on 2026-12-0
 | P1-08 | DONE | Backend `37dbaa69bc2f816bb769e0c6e56c0c8abbfa8abc` and Frontend `1f362ae48719dd60a4a70bb7fc41170038a29c4c`. Full suite passed 150 tests, zero failures or skips. The normal API and Streamlit browser verified classification, filters, saved history and failure handling. |
 | P2-01 | DONE | RAG handoff `07e42d82bd179d356ee9d5aa741e113c2ad1782a`. Independently verified 36 versioned cases and all 36 source spans across disjoint dev/held-out source documents. |
 | P2-02 | DONE | RAG handoff `7b9bb1fdebc85f42cc90a3719f941cc904111e29`. Independently reproduced all per-case development ranks and aggregate metrics across three chunk variants with real PostgreSQL, Qdrant and MiniLM. |
-| P2-03 | TODO | Eligible after P2-02. Await the hybrid and reranking comparison and public API verification. |
-| P2-04 | TODO | See AGENTS.md §10. |
+| P2-03 | DONE | RAG handoff `fe282a1116504607a0325f1e3b25edd38b52045f`. Reproduced development and held-out ranks for BM25, dense, RRF and reranking. Normal API checks verified both fallback branches. |
+| P2-04 | TODO | Eligible after P2-03. RAG owns generation and summarize implementation. Backend owns public router registration. |
 | P2-05 | TODO | See AGENTS.md §10. |
 | P2-06 | TODO | See AGENTS.md §10. |
 | P2-07 | TODO | See AGENTS.md §10. |
