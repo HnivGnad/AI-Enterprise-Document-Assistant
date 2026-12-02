@@ -18,16 +18,18 @@ Use UUID strings at serialization boundaries, UTC ISO 8601 timestamps across HTT
 
 `MiniLMEmbedder.encode(texts)` returns normalized 384-dimensional vectors in input order. The pinned model is `sentence-transformers/all-MiniLM-L6-v2` at `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. The adapter exposes untruncated source offsets and a 256-token limit that includes two special tokens. Over-budget or tokenless batch items raise `EmbeddingInputError` before inference. Model availability and compatibility failures raise `EmbeddingUnavailable`.
 
+`DocumentRepository.ready_chunks(chunk_ids=None, *, document_ids=None, category=None, embedding_version=None)` returns authoritative document and chunk pairs ordered by document ID and chunk index. It requires `READY`, matching chunk and vector IDs, and a stored embedding revision. Retrieval applies candidate ranking separately. Dense retrieval uses the same revision to filter the Qdrant `document_embeddings` collection and the PostgreSQL lookup.
+
 ## HTTP surface
 
 All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"}` and makes no database, model or vector-service calls. `GET /ready` checks the configured PostgreSQL connection. It returns `200 {"status":"ok"}` when the check succeeds and `503 {"status":"unavailable"}` when configuration or connectivity prevents it.
 
 | Route | Request and successful result | Delivery |
 |---|---|---|
-| `POST /documents` | Multipart `file`. Returns `201` with document metadata. At P0-05, upload persists `PENDING` before preprocessing, then returns `PROCESSING` after prepared chunks are saved or `FAILED` for a deterministic preprocessing failure. Corrupt, encrypted and textless documents return `422`. Publication as `READY` follows vector indexing in P0-07. | P0 |
+| `POST /documents` | Multipart `file`. Returns `201` with `READY` metadata after indexing or `FAILED` metadata after deterministic preprocessing failure. Corrupt, encrypted and textless uploads return `422`. Unavailable indexing returns `503` and persists retry state. | P0 |
 | `GET /documents`, `GET /documents/{id}` | Returns `{items, offset, limit, total}` with optional `status` and `category` filters, or a single document with processing status. Responses omit the storage path and hash. Classification populates category in P1. | P0/P1 |
-| `DELETE /documents/{id}` | Returns `204` after cleanup. Persists `DELETING` before cleanup so a failed attempt can be retried. Vector cleanup follows in P0-07. | P0 |
-| `POST /documents/{id}/reindex` | Rebuild idempotently from stored source. Include cleanup and consistency tests. | P0 |
+| `DELETE /documents/{id}` | Persists `DELETING` before vector, file and database cleanup. Returns `204` once cleanup succeeds. A failed attempt can be retried. | P0 |
+| `POST /documents/{id}/reindex` | Checks the stored source hash and idempotently rebuilds chunks and vectors. Returns `200` with resulting metadata or `409` while deletion is in progress. `503` indicates unavailable indexing. | P0 |
 | `POST /search` | Query, method, top-k and optional filters → ordered hits with document/chunk UUIDs, filename, excerpt, locator, rank, score and method. BM25 and dense ship first. Category, RRF and reranking follow their roadmap. | P0/P1/P2 |
 | `POST /chat` | Question and optional conversation ID → answer, citations, abstention, latency and optional conversation ID. Citation fields are document/chunk UUIDs, filename, locator and excerpt. | P0/P1 |
 | `POST /classify` | Text → category, confidence and model version. | P1 |

@@ -10,7 +10,7 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 | P0-04 | DONE | Backend handoff `d5c78dbad1647889b06e19cd0d93f991b9ad34d4`. Parser and source locator tests passed, and all three supported formats passed live upload and delete. P0-05 can proceed. |
 | P0-05 | DONE | Backend handoff `980f6d86424510e94bd8c17b38c73698603bbfe7`. Deterministic chunks, persisted source locators, failure recovery, and cascading delete passed. P0-06 can proceed. |
 | P0-06 | DONE | RAG handoff `e794970a52b72238968d7075bbaa0760e53ec42f`. Pinned MiniLM passed real CPU batch encoding, token-limit checks and offline reload. P0-07 can proceed. |
-| P0-07 | TODO | See AGENTS.md §10. |
+| P0-07 | DONE | Backend handoff `2706b38efa4e5c74febce6e24d5bfb3f3cca2b81`. Upload, reindex, delete, stale candidate exclusion and failure recovery passed with real PostgreSQL, Qdrant and cached MiniLM. P0-08 can proceed. |
 | P0-08 | TODO | See AGENTS.md §10. |
 | P0-09 | DONE | RAG handoff `5fc0eb5bfaa630cd3c021bef435b066c8bc70643`. Adapter tests and real CPU generation with a pinned Ollama model passed. P0-10 also requires P0-08. |
 | P0-10 | TODO | See AGENTS.md §10. |
