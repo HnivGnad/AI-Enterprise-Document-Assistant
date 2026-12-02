@@ -50,7 +50,11 @@ def _serialize(question: str, evidence: dict[str, EvidenceSpan]) -> str:
 
 
 def assemble_evidence(
-    question: str, spans: Sequence[EvidenceSpan]
+    question: str,
+    spans: Sequence[EvidenceSpan],
+    *,
+    max_spans: int = MAX_EVIDENCE_SPANS,
+    prompt_bytes: int = PROMPT_BUDGET_BYTES,
 ) -> tuple[str, dict[str, EvidenceSpan]]:
     evidence: dict[str, EvidenceSpan] = {}
     prompt = _serialize(question, evidence)
@@ -58,10 +62,10 @@ def assemble_evidence(
         source_id = f"S{len(evidence) + 1}"
         evidence[source_id] = span
         candidate = _serialize(question, evidence)
-        if len(candidate.encode("utf-8")) > PROMPT_BUDGET_BYTES:
+        if len(candidate.encode("utf-8")) > prompt_bytes:
             del evidence[source_id]
             continue
         prompt = candidate
-        if len(evidence) == MAX_EVIDENCE_SPANS:
+        if len(evidence) == max_spans:
             break
     return prompt, evidence

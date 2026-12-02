@@ -24,6 +24,10 @@ RankedChunk = tuple[float, Document, DocumentChunk]
 BRANCH_CANDIDATES = 20
 
 
+class SourceDocumentMissing(LookupError):
+    pass
+
+
 class SearchService:
     def __init__(
         self,
@@ -103,6 +107,18 @@ class SearchService:
             (score, document, chunk)
             for score, (_, document, chunk) in zip(reranked, candidates, strict=True)
         ], None
+
+    def document_evidence(self, document_id: UUID) -> list[SearchHit]:
+        if self._repository.get(document_id) is None:
+            raise SourceDocumentMissing("Document not found")
+        rows = self._repository.ready_chunks(
+            document_ids=[document_id],
+            embedding_version=self._embedder().model_revision,
+        )
+        return [
+            _search_hit(document, chunk, "semantic", rank, 0.0)
+            for rank, (document, chunk) in enumerate(rows[:8], start=1)
+        ]
 
     def confirm_source(
         self, request: SearchRequest, hit: SearchHit, excerpt: str
