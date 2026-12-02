@@ -9,6 +9,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.api.v1.chat import DEFAULT_MODEL
+from app.api.v1.chat import router as chat_router
 from app.api.v1.documents import embedding_provider, vector_store
 from app.api.v1.documents import router as documents_router
 from app.api.v1.search import router as search_router
@@ -31,6 +33,7 @@ def rag_client(postgres, tmp_path, monkeypatch):
     api = FastAPI()
     api.include_router(documents_router)
     api.include_router(search_router)
+    api.include_router(chat_router)
     try:
         with TestClient(api) as client:
             yield client
@@ -73,3 +76,13 @@ def pilot_corpus(rag_client, postgres):
         for spec in documents.values():
             session.get(Document, UUID(spec["uuid"])).category = spec["category"]
     return documents, pilot["queries"]
+
+
+@pytest.fixture
+def ollama_url(monkeypatch):
+    url = os.environ.get("RAG_TEST_OLLAMA_URL")
+    if not url:
+        pytest.skip("Set RAG_TEST_OLLAMA_URL to the dedicated Ollama instance")
+    monkeypatch.setenv("RAG_OLLAMA_URL", url)
+    monkeypatch.setenv("RAG_OLLAMA_MODEL", DEFAULT_MODEL)
+    return url
