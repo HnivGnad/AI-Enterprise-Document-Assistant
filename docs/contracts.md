@@ -16,6 +16,8 @@ Use UUID strings at serialization boundaries, UTC ISO 8601 timestamps across HTT
 
 `GenerationProvider.generate(prompt, *, system_prompt=None)` returns complete text for an already-bounded prompt. `GenerationUnavailable` means a transport or upstream HTTP failure. `InvalidGenerationResponse` means the provider returned unusable or incomplete output. `OllamaGenerator` accepts a loopback HTTP URL with an explicit port and configurable model, context tokens, output tokens, temperature and socket timeout.
 
+`MiniLMEmbedder.encode(texts)` returns normalized 384-dimensional vectors in input order. The pinned model is `sentence-transformers/all-MiniLM-L6-v2` at `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. The adapter exposes untruncated source offsets and a 256-token limit that includes two special tokens. Over-budget or tokenless batch items raise `EmbeddingInputError` before inference. Model availability and compatibility failures raise `EmbeddingUnavailable`.
+
 ## HTTP surface
 
 All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"}` and makes no database, model or vector-service calls. `GET /ready` checks the configured PostgreSQL connection. It returns `200 {"status":"ok"}` when the check succeeds and `503 {"status":"unavailable"}` when configuration or connectivity prevents it.
