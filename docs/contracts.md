@@ -20,6 +20,8 @@ Use UUID strings at serialization boundaries, UTC ISO 8601 timestamps across HTT
 
 `DocumentRepository.ready_chunks(chunk_ids=None, *, document_ids=None, category=None, embedding_version=None)` returns authoritative document and chunk pairs ordered by document ID and chunk index. It requires `READY`, matching chunk and vector IDs, and a stored embedding revision. Retrieval applies candidate ranking separately. Dense retrieval uses the same revision to filter the Qdrant `document_embeddings` collection and the PostgreSQL lookup.
 
+`ArtifactClassifier.load(path)` loads a trusted local classifier artifact for reuse. `classify(text)` returns `category_id`, the display `category`, `confidence` and `model_version`. `InvalidClassifierInput` identifies empty normalized text, and `ClassifierUnavailable` identifies artifact or scoring failure. The validation-selected `distilbert-739f713f69deadb7` exposes uncalibrated softmax confidence. The [frozen selection](../experiments/classification/selection_v1.json) records its inference file hashes, and the [experiment instructions](../experiments/classification/README.md) record its artifact acquisition and reproduction.
+
 ## HTTP surface
 
 All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"}` and makes no database, model or vector-service calls. `GET /ready` checks the configured PostgreSQL connection. It returns `200 {"status":"ok"}` when the check succeeds and `503 {"status":"unavailable"}` when configuration or connectivity prevents it.
