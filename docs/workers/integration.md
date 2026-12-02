@@ -171,3 +171,8 @@ For each task, append a dated entry with status, dependencies, exact verificatio
 - Backend and Frontend started from accepted P1-07 commit `bbf2af0`. Integration verified the eight classifier artifact hashes and exercised real offline inference on Finance and Legal fixtures. Separate integration databases for API, UI and regression were prepared.
 - Codex reported that the workspace had run out of credits in all three active turns. Backend and Frontend have partial changes in their own worktrees. There is no P1-08 handoff or completed gate. P2-01 still depends on P1-08.
 - Resume the same role sessions when the workspace permits execution. Inspect the pending changes and worker logs, finish and verify Backend, then merge and verify Frontend on the public API and real UI. The local `.local/orchestration/RECOVERY.md` records the session IDs and JSONL log files.
+
+## P1-08 resumption · 2026-12-02 · IN_PROGRESS
+
+- Resumed from `d852ecfa3ce598090d0f169b473cf8aaa821ab70`. Both workers retained their edits. Backend owns `app/main.py` and chat history wiring. Frontend owns UI and its tests. Integration is working from committed handoffs and will accept Backend first.
+- `uv run --locked alembic upgrade head` exited 0 on the integration-only PostgreSQL databases `eda_p108_api`, `eda_p108_ui` and `eda_p108_suite` on port 5415. Read-only counts confirmed zero documents, conversations and messages in each before exercising the gate. Independent API and browser harnesses live under ignored `.local/qa-p108/`.

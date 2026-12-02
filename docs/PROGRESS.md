@@ -23,7 +23,7 @@ The local P0 gate passed on 2026-12-02. Current phase is P1, and ML can start P1
 | P1-05 | DONE | ML handoff `bd11454f984ee8e7e0485606af1db5371e54f844`. Reproduced all 54 CPU optimizer steps, checkpoint and metadata hashes, and validation macro F1 of 0.9441. |
 | P1-06 | DONE | ML handoff `738881ae7de60dab721fe2e832035ec8d326cf97`. Replayed both variants, checked all six validation scores, and verified 28 artifact hashes. Validation selected `distilbert-739f713f69deadb7` at macro F1 0.9720 before held-out scoring. |
 | P1-07 | DONE | ML handoff `a5139f99d587029fd4b5ac8fdbb46c7a50578742`. Reproduced all six held-out evaluations and verified local MLflow and offline reload. The frozen model scored 0.8542 macro F1 on 36 synthetic examples. |
-| P1-08 | BLOCKED | Backend and Frontend started. Codex workspace credits ran out before either worktree could commit a verified handoff. Resume both saved sessions and run the Integration gate. |
+| P1-08 | IN_PROGRESS | Backend and Frontend resumed. Integration is awaiting the Backend handoff for normal API verification, followed by the Frontend and full gate checks. |
 | P2-01 | TODO | See AGENTS.md §10. |
 | P2-02 | TODO | See AGENTS.md §10. |
 | P2-03 | TODO | See AGENTS.md §10. |
