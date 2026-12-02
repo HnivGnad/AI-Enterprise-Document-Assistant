@@ -16,8 +16,8 @@ The local P0 gate passed on 2026-12-02. Current phase is P1, and ML can start P1
 | P0-10 | DONE | RAG handoff `1c64624205aa4b30f7f5b1019e28453ba257289c`. Public chat returned the expected PDF source with real Ollama. See the [integration log](workers/integration.md) for wiring SHAs. |
 | P0-11 | DONE | RAG handoff `2577a52a1848048ea46307aea7599183ada21c52`. Public API tests covered citations, abstention, an embedded-instruction fixture and provider outages. The final real-service suite passed 117 tests. |
 | P0-12 | DONE | Frontend handoff `d9a59ab574b37fbb1d0d10b99aba0d453becbc33`. All 127 tests passed with real services. Live FastAPI and Streamlit browser checks verified the local P0 gate. See the [integration log](workers/integration.md). |
-| P1-01 | IN_PROGRESS | ML owns corpus collection, EDA and the label guide. Integration is awaiting the first committed handoff. |
-| P1-02 | TODO | See AGENTS.md §10. |
+| P1-01 | DONE | ML handoff `6764299a3a9e9b1127fb2c6200d6cf2dcd5b44d8`. Rebuilt and independently audited the synthetic CC0 corpus. It has 216 examples across 72 families and six balanced labels. |
+| P1-02 | IN_PROGRESS | Corpus accepted. Await the committed grouped split and verify cross-split leakage. |
 | P1-03 | TODO | See AGENTS.md §10. |
 | P1-04 | TODO | See AGENTS.md §10. |
 | P1-05 | TODO | See AGENTS.md §10. |
