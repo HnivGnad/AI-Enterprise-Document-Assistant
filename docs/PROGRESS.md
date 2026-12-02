@@ -13,9 +13,9 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 | P0-07 | DONE | Backend handoff `2706b38efa4e5c74febce6e24d5bfb3f3cca2b81`. Upload, reindex, delete, stale candidate exclusion and failure recovery passed with real PostgreSQL, Qdrant and cached MiniLM. P0-08 can proceed. |
 | P0-08 | DONE | RAG handoff `cd5ea2723b443121885e1967e72046700c15e562` and Backend routing `e6bc3dd3503d73d51e54a9e0d0fbd4cbfe843bab`. Both methods passed against the normal API, with verified PDF locators and no hits after deletion. P0-10 can proceed. |
 | P0-09 | DONE | RAG handoff `5fc0eb5bfaa630cd3c021bef435b066c8bc70643`. Adapter tests and real CPU generation with a pinned Ollama model passed. P0-10 also requires P0-08. |
-| P0-10 | IN_PROGRESS | RAG handoff `1c64624205aa4b30f7f5b1019e28453ba257289c` is merged and real-provider chat passed in the test app. Backend chat registration and a normal startup check are pending. |
-| P0-11 | IN_PROGRESS | RAG handoff `2577a52a1848048ea46307aea7599183ada21c52` is merged. Citation, abstention and outage cases passed in the test app. Public chat verification is pending. |
-| P0-12 | TODO | See AGENTS.md §10. |
+| P0-10 | DONE | RAG handoff `1c64624205aa4b30f7f5b1019e28453ba257289c`. Public chat returned the expected PDF source with real Ollama. See the [integration log](workers/integration.md) for wiring SHAs. |
+| P0-11 | DONE | RAG handoff `2577a52a1848048ea46307aea7599183ada21c52`. Public API tests covered citations, abstention, an embedded-instruction fixture and provider outages. The final real-service suite passed 117 tests. |
+| P0-12 | TODO | Frontend can start from verified P0-11. Streamlit and the P0 gate await the Frontend handoff. |
 | P1-01 | TODO | See AGENTS.md §10. |
 | P1-02 | TODO | See AGENTS.md §10. |
 | P1-03 | TODO | See AGENTS.md §10. |
