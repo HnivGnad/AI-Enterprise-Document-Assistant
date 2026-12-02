@@ -49,3 +49,20 @@ including metadata. Warm single-document P95 was 0.748 / 0.681 / 0.728 ms.
 SVM has no probability output. Validation JSON and model files are under the
 ignored `artifacts/models/` tree. Ruff and the split tests exited 0.
 The held-out set was reserved for P1-07. P1-04 is the next ordered task.
+
+## P1-04 · 2026-12-02 · IN_PROGRESS
+
+Depends on the frozen grouped P1-02 split. CPU training uses the locked Torch wheel.
+
+## P1-04 · DONE
+
+Pinned `distilbert/distilbert-base-uncased` at
+`12040accade4e8a0f71eabdb258fecc2e7e948be` (Apache-2.0). The local
+`uv run --locked hf download` for that revision and its safetensors,
+configuration, tokenizer and license files exited 0. With `HF_HOME`
+pointing to the worktree cache, `uv run --locked python -m
+ml.training.train_transformer --smoke --output artifacts/models/distilbert-smoke`
+exited 0. One six-example CPU batch produced loss 1.807254, updated the
+classification head and an encoder weight, and reloaded identical sample
+probabilities from the saved checkpoint. Smoke used only training and
+validation samples. Ruff and split tests exited 0. P1-05 is eligible.
