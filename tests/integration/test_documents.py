@@ -300,3 +300,18 @@ def test_upload_preserves_pdf_or_docx_locator(
         ).one()
         assert (chunk.page_number, chunk.locator) == location
         assert chunk.content == marker
+
+
+def test_multipart_body_overhead_is_allowed_at_exact_file_limit(
+    upload_environment, request_api, monkeypatch
+):
+    payload = uuid4().hex.encode()
+    monkeypatch.setenv("DOCUMENT_MAX_UPLOAD_BYTES", str(len(payload)))
+
+    response = request_api(
+        "POST", DOCUMENTS, files={"file": ("notes.txt", payload, "text/plain")}
+    )
+
+    assert int(response.request.headers["content-length"]) > len(payload)
+    assert response.status_code == 201
+    assert response.json()["size_bytes"] == len(payload)
