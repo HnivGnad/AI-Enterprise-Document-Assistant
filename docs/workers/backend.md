@@ -7,3 +7,10 @@
 - `uv run --locked alembic upgrade head`, `uv run --locked alembic current`, `uv run --locked alembic check`, and `uv run --locked alembic downgrade base` exited 0 on the real dedicated database. Head was `0001`, metadata matched, and `psql` confirmed that only an empty `alembic_version` remained after downgrade. Upgraded again for subsequent tests.
 - `uv lock --check`, `uv run --locked ruff check .`, `uv run --locked ruff format --check .` and `uv run --locked pytest -q` exited 0. Three tests passed, covering liveness, readiness without configuration, real connection, schema constraints and PostgreSQL readiness through HTTP.
 - Handoff. SQLAlchemy 2.0.58, Alembic 1.20.1, and psycopg 3.3.9 are locked. Revision 0001 defines all four relational tables with database-side cascades and nullable vector metadata for pre-indexing chunks. `GET /ready` checks PostgreSQL connectivity. Document routes are next at P0-03.
+
+## P0-03 · 2026-12-02 · DONE
+
+- Dependency. P0-02 branch-local PostgreSQL schema and readiness are at b9f9813.
+- Handoff. Multipart POST returns 201 with PENDING metadata. GET supports detail and offset/limit with status/category filters. DELETE returns 204 and persists DELETING before file cleanup so failed deletes can be retried. Filenames, media types, size, and SHA-256 deduplication are validated. Originals live under generated UUID keys. Client errors omit storage paths and hashes.
+- Verification. With the dedicated DATABASE_URL and BACKEND_TEST_DATABASE_URL from P0-02, uv lock --check, uv run --locked ruff check ., uv run --locked ruff format --check ., and uv run --locked pytest -q exited 0. Twelve tests passed, including API CRUD, duplicate hash, invalid uploads, upload rollback on a storage failure and retry after a failed delete. python-multipart 0.0.34 is locked.
+- Next. P0-04 adds actual parse validation and source locators. If an upload loses its DB connection during commit, the original is retained so a potentially committed row still has its source. Check the UUID against PostgreSQL before manually reconciling unreferenced originals. Vector cleanup belongs to P0-07.
