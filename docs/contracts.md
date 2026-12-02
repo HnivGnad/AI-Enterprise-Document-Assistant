@@ -30,7 +30,7 @@ All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"
 | `GET /documents`, `GET /documents/{id}` | Returns `{items, offset, limit, total}` with optional `status` and `category` filters, or a single document with processing status. Responses omit the storage path and hash. Classification populates category in P1. | P0/P1 |
 | `DELETE /documents/{id}` | Persists `DELETING` before vector, file and database cleanup. Returns `204` once cleanup succeeds. A failed attempt can be retried. | P0 |
 | `POST /documents/{id}/reindex` | Checks the stored source hash and idempotently rebuilds chunks and vectors. Returns `200` with resulting metadata or `409` while deletion is in progress. `503` indicates unavailable indexing. | P0 |
-| `POST /search` | Query, method, top-k and optional filters → ordered hits with document/chunk UUIDs, filename, excerpt, locator, rank, score and method. BM25 and dense ship first. Category, RRF and reranking follow their roadmap. | P0/P1/P2 |
+| `POST /search` | Accepts `query`, `method` (`bm25` or `semantic`), `top_k` (1–50) and optional `filters` by `document_ids` and `category`. Returns `{hits}` with ranked results, document and chunk UUIDs and authoritative excerpts and locators. Locator fields are `page_number` and `reference`. Classification populates category in P1. | P0/P1/P2 |
 | `POST /chat` | Question and optional conversation ID → answer, citations, abstention, latency and optional conversation ID. Citation fields are document/chunk UUIDs, filename, locator and excerpt. | P0/P1 |
 | `POST /classify` | Text → category, confidence and model version. | P1 |
 | `GET /conversations`, `GET /conversations/{id}` | Conversation list or a conversation with ordered messages and citations. | P1 |

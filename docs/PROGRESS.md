@@ -11,7 +11,7 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 | P0-05 | DONE | Backend handoff `980f6d86424510e94bd8c17b38c73698603bbfe7`. Deterministic chunks, persisted source locators, failure recovery, and cascading delete passed. P0-06 can proceed. |
 | P0-06 | DONE | RAG handoff `e794970a52b72238968d7075bbaa0760e53ec42f`. Pinned MiniLM passed real CPU batch encoding, token-limit checks and offline reload. P0-07 can proceed. |
 | P0-07 | DONE | Backend handoff `2706b38efa4e5c74febce6e24d5bfb3f3cca2b81`. Upload, reindex, delete, stale candidate exclusion and failure recovery passed with real PostgreSQL, Qdrant and cached MiniLM. P0-08 can proceed. |
-| P0-08 | IN_PROGRESS | RAG handoff `cd5ea2723b443121885e1967e72046700c15e562` is merged. Both methods and stale-candidate checks passed in the test app. Normal FastAPI startup still needs search-router registration and a live API check. See the [integration log](workers/integration.md). |
+| P0-08 | DONE | RAG handoff `cd5ea2723b443121885e1967e72046700c15e562` and Backend routing `e6bc3dd3503d73d51e54a9e0d0fbd4cbfe843bab`. Both methods passed against the normal API, with verified PDF locators and no hits after deletion. P0-10 can proceed. |
 | P0-09 | DONE | RAG handoff `5fc0eb5bfaa630cd3c021bef435b066c8bc70643`. Adapter tests and real CPU generation with a pinned Ollama model passed. P0-10 also requires P0-08. |
 | P0-10 | TODO | See AGENTS.md §10. |
 | P0-11 | TODO | See AGENTS.md §10. |
