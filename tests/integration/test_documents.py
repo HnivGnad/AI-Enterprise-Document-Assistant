@@ -5,28 +5,16 @@ from uuid import UUID, uuid4, uuid5
 import pymupdf
 import pytest
 from docx import Document as open_docx
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.ai.preprocessing import chunking
-from app.ai.preprocessing.parsing import DOCX, PDF, TXT, ParsedSection, parse_document
+from app.ai.preprocessing.parsing import DOCX, PDF
 from app.core.document_storage import LocalDocumentStorage
-from app.models.db import Document, DocumentChunk
-from app.services.documents import DocumentService
+from app.models.db import DocumentChunk
 
 DOCUMENTS = "/api/v1/documents"
-
-
-@pytest.fixture
-def upload_environment(postgres, tmp_path, monkeypatch):
-    monkeypatch.setenv("DOCUMENT_STORAGE_ROOT", str(tmp_path))
-    try:
-        yield tmp_path
-    finally:
-        with Session(postgres) as session, session.begin():
-            ids = [UUID(hex=path.name) for path in tmp_path.iterdir() if path.is_file()]
-            session.execute(delete(Document).where(Document.id.in_(ids)))
 
 
 def test_document_crud_and_deduplication(upload_environment, request_api):
@@ -37,7 +25,7 @@ def test_document_crud_and_deduplication(upload_environment, request_api):
     assert response.status_code == 201
     document = response.json()
     assert document["filename"] == "Notes.TXT"
-    assert document["status"] == "PROCESSING"
+    assert document["status"] == "READY"
     assert document["size_bytes"] == len(payload)
     assert document["created_at"].endswith("Z")
     assert "storage_path" not in document and "file_hash" not in document
@@ -56,14 +44,12 @@ def test_document_crud_and_deduplication(upload_environment, request_api):
     assert list(upload_environment.iterdir()) == [stored]
     assert request_api("GET", resource).json() == document
 
-    page = request_api(
-        "GET", DOCUMENTS, params={"status": "PROCESSING", "limit": 1}
-    ).json()
+    page = request_api("GET", DOCUMENTS, params={"status": "READY", "limit": 1}).json()
     assert len(page["items"]) <= 1
-    pending_index = request_api(
-        "GET", DOCUMENTS, params={"status": "PROCESSING", "limit": 100}
+    ready_index = request_api(
+        "GET", DOCUMENTS, params={"status": "READY", "limit": 100}
     ).json()
-    assert document in pending_index["items"]
+    assert document in ready_index["items"]
     assert page["total"] >= 1
     filtered = request_api("GET", DOCUMENTS, params={"category": 1}).json()
     assert document["id"] not in {item["id"] for item in filtered["items"]}
@@ -170,7 +156,7 @@ def test_chunks_persist_with_stable_ids_and_delete_cascades(
         },
     )
     assert response.status_code == 201
-    assert response.json()["status"] == "PROCESSING"
+    assert response.json()["status"] == "READY"
     document_id = UUID(response.json()["id"])
     query = (
         select(DocumentChunk)
@@ -184,17 +170,15 @@ def test_chunks_persist_with_stable_ids_and_delete_cascades(
             (uuid5(document_id, "chunk:1"), "Second", "paragraph:2"),
         ]
         assert all(
-            chunk.vector_id is None and chunk.embedding_version is None
+            chunk.vector_id == chunk.id and chunk.embedding_version == "test-revision"
             for chunk in chunks
         )
-        service = DocumentService(
-            session, LocalDocumentStorage(upload_environment), 100
-        )
-        assert (
-            service.prepare_chunks(document_id, [ParsedSection("Ignored")]).status
-            == "PROCESSING"
-        )
-        assert list(session.scalars(query)) == chunks
+        original_ids = [chunk.id for chunk in chunks]
+
+    resource = f"{DOCUMENTS}/{document_id}"
+    assert request_api("POST", f"{resource}/reindex").json()["status"] == "READY"
+    with Session(postgres) as session:
+        assert [chunk.id for chunk in session.scalars(query)] == original_ids
 
     assert request_api("DELETE", f"{DOCUMENTS}/{document_id}").status_code == 204
     with Session(postgres) as session:
@@ -225,17 +209,14 @@ def test_preprocessing_failure_is_sanitized_and_atomic(
             )
             is None
         )
-        service = DocumentService(
-            session, LocalDocumentStorage(upload_environment), 100
-        )
-        with stored.open("rb") as source:
-            recovered = service.prepare_chunks(document_id, parse_document(source, TXT))
-        assert recovered.status == "PROCESSING"
-        assert recovered.error_message is None
+
+    recovered = request_api("POST", f"{DOCUMENTS}/{document_id}/reindex").json()
+    assert recovered["status"] == "READY"
+    assert recovered["error_message"] is None
 
 
-def test_chunk_write_unavailability_leaves_recoverable_pending_document(
-    upload_environment, postgres, request_api, monkeypatch
+def test_chunk_write_unavailability_leaves_recoverable_processing_document(
+    upload_environment, request_api, monkeypatch
 ):
     def unavailable(self, chunks):
         raise OperationalError(None, None, Exception("database connection unavailable"))
@@ -252,18 +233,13 @@ def test_chunk_write_unavailability_leaves_recoverable_pending_document(
     document_id = UUID(hex=stored.name)
     assert stored.read_bytes() == payload
     assert (
-        request_api("GET", f"{DOCUMENTS}/{document_id}").json()["status"] == "PENDING"
+        request_api("GET", f"{DOCUMENTS}/{document_id}").json()["status"]
+        == "PROCESSING"
     )
-    with Session(postgres) as session:
-        service = DocumentService(
-            session, LocalDocumentStorage(upload_environment), 100
-        )
-        assert (
-            service.prepare_chunks(
-                document_id, [ParsedSection(payload.decode())]
-            ).status
-            == "PROCESSING"
-        )
+    assert (
+        request_api("POST", f"{DOCUMENTS}/{document_id}/reindex").json()["status"]
+        == "READY"
+    )
 
 
 @pytest.mark.parametrize("media_type", [PDF, DOCX])
@@ -292,7 +268,7 @@ def test_upload_preserves_pdf_or_docx_locator(
         "POST", DOCUMENTS, files={"file": (filename, payload, media_type)}
     )
     assert response.status_code == 201
-    assert response.json()["status"] == "PROCESSING"
+    assert response.json()["status"] == "READY"
     document_id = UUID(response.json()["id"])
     with Session(postgres) as session:
         chunk = session.scalars(
