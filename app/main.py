@@ -1,12 +1,15 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
 
+from app.api.v1.documents import router as documents_router
 from app.core.database import DatabaseConfigurationError, database_engine
 
 app = FastAPI(title="AI Enterprise Document Assistant")
+app.include_router(documents_router)
 
 
 class HealthResponse(BaseModel):
@@ -28,3 +31,10 @@ def readiness() -> HealthResponse | JSONResponse:
     except (DatabaseConfigurationError, SQLAlchemyError):
         return JSONResponse(status_code=503, content={"status": "unavailable"})
     return HealthResponse(status="ok")
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(
+    request: Request, error: RequestValidationError
+) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": "Invalid request"})
