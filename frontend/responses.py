@@ -1,11 +1,13 @@
 """The response fields consumed from the public HTTP API."""
 
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, Field
 
 SearchMethod = Literal["bm25", "semantic"]
+CategoryID = Annotated[int, Field(ge=0, le=5)]
+Confidence = Annotated[float, Field(ge=0, le=1)]
 
 
 class DocumentResponse(BaseModel):
@@ -17,6 +19,9 @@ class DocumentResponse(BaseModel):
     error_message: str | None
     created_at: AwareDatetime
     updated_at: AwareDatetime
+    category: CategoryID | None = None
+    classification_confidence: Confidence | None = None
+    classifier_version: str | None = None
 
 
 class DocumentList(BaseModel):
@@ -53,3 +58,37 @@ class ChatResponse(BaseModel):
     citations: list[Citation]
     abstained: bool
     latency_ms: int = Field(ge=0)
+    conversation_id: UUID | None = None
+
+
+class ClassificationResponse(BaseModel):
+    category_id: CategoryID
+    category: str
+    confidence: Confidence
+    model_version: str
+
+
+class ConversationSummary(BaseModel):
+    id: UUID
+    title: str
+    created_at: AwareDatetime
+
+
+class ConversationList(BaseModel):
+    items: list[ConversationSummary]
+    offset: int = Field(ge=0)
+    limit: int = Field(gt=0)
+    total: int = Field(ge=0)
+
+
+class ConversationMessage(BaseModel):
+    id: UUID
+    role: Literal["user", "assistant"]
+    content: str
+    citations: list[Citation]
+    latency_ms: int | None = Field(ge=0)
+    created_at: AwareDatetime
+
+
+class ConversationDetail(ConversationSummary):
+    messages: list[ConversationMessage]

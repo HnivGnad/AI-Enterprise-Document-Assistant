@@ -8,6 +8,9 @@ from pydantic import BaseModel, ValidationError
 
 from frontend.responses import (
     ChatResponse,
+    ClassificationResponse,
+    ConversationDetail,
+    ConversationList,
     DocumentList,
     DocumentResponse,
     SearchMethod,
@@ -39,6 +42,8 @@ _PUBLIC_DETAILS = {
         "TXT documents must use UTF-8 or UTF-16 with a BOM",
     },
     503: {
+        "Classification service unavailable",
+        "Conversation history unavailable",
         "Document indexing unavailable",
         "Document service unavailable",
         "Generation service unavailable",
@@ -98,10 +103,13 @@ class APIClient:
         )
         return self._parse(response, DocumentResponse)
 
-    def documents(self, offset: int, limit: int) -> DocumentList:
-        response = self._request(
-            "GET", "/documents", 200, params={"offset": offset, "limit": limit}
-        )
+    def documents(
+        self, offset: int, limit: int, category: int | None = None
+    ) -> DocumentList:
+        params = {"offset": offset, "limit": limit}
+        if category is not None:
+            params["category"] = category
+        response = self._request("GET", "/documents", 200, params=params)
         return self._parse(response, DocumentList)
 
     def document(self, document_id: UUID) -> DocumentResponse:
@@ -111,15 +119,43 @@ class APIClient:
     def delete(self, document_id: UUID) -> None:
         self._request("DELETE", f"/documents/{document_id}", 204)
 
-    def search(self, query: str, method: SearchMethod, top_k: int) -> SearchResponse:
-        response = self._request(
-            "POST",
-            "/search",
-            200,
-            json={"query": query, "method": method, "top_k": top_k},
-        )
+    def classify(self, text: str) -> ClassificationResponse:
+        response = self._request("POST", "/classify", 200, json={"text": text})
+        return self._parse(response, ClassificationResponse)
+
+    def search(
+        self, query: str, method: SearchMethod, top_k: int, category: int | None = None
+    ) -> SearchResponse:
+        payload = {"query": query, "method": method, "top_k": top_k}
+        if category is not None:
+            payload["filters"] = {"category": category}
+        response = self._request("POST", "/search", 200, json=payload)
         return self._parse(response, SearchResponse)
 
-    def chat(self, question: str) -> ChatResponse:
-        response = self._request("POST", "/chat", 200, json={"question": question})
+    def chat(
+        self,
+        question: str,
+        category: int | None = None,
+        *,
+        conversation_id: UUID | None = None,
+        create_conversation: bool = False,
+    ) -> ChatResponse:
+        payload = {"question": question}
+        if category is not None:
+            payload["filters"] = {"category": category}
+        if create_conversation:
+            payload["create_conversation"] = True
+        if conversation_id is not None:
+            payload["conversation_id"] = str(conversation_id)
+        response = self._request("POST", "/chat", 200, json=payload)
         return self._parse(response, ChatResponse)
+
+    def conversations(self, offset: int, limit: int) -> ConversationList:
+        response = self._request(
+            "GET", "/conversations", 200, params={"offset": offset, "limit": limit}
+        )
+        return self._parse(response, ConversationList)
+
+    def conversation(self, conversation_id: UUID) -> ConversationDetail:
+        response = self._request("GET", f"/conversations/{conversation_id}", 200)
+        return self._parse(response, ConversationDetail)

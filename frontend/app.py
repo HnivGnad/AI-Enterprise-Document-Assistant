@@ -1,20 +1,81 @@
 """Streamlit entry point. Run with python -m streamlit run frontend/app.py."""
 
 import os
+from uuid import UUID
 
 import httpx
 import streamlit as st
 
 from frontend.api_client import DEFAULT_API_URL, TIMEOUT, APIClient, APIError
-from frontend.responses import SearchMethod, SourceLocator
+from frontend.responses import (
+    Citation,
+    ConversationDetail,
+    ConversationSummary,
+    SearchMethod,
+    SourceLocator,
+)
 
 _METHODS: dict[SearchMethod, str] = {"bm25": "BM25", "semantic": "Dense (semantic)"}
 _PAGE_SIZE = 20
+_CATEGORIES = (
+    "Human Resources",
+    "Finance",
+    "Information Technology",
+    "Legal & Compliance",
+    "Operations",
+    "General Administration",
+)
+
+
+def _category_filter(label: str, **kwargs) -> int | None:
+    return st.selectbox(
+        label,
+        options=[None, *range(len(_CATEGORIES))],
+        format_func=lambda category: (
+            "All categories" if category is None else _CATEGORIES[category]
+        ),
+        **kwargs,
+    )
+
+
+def _classification_details(
+    category: str, confidence: float | None, version: str | None
+) -> None:
+    st.text(f"Category: {category}")
+    if confidence is not None:
+        st.text(f"Confidence: {confidence:.1%}")
+    if version is not None:
+        st.text(f"Model version: {version}")
+
+
+def _classify(api: APIClient) -> None:
+    with st.form("classify_form"):
+        text = st.text_area("Text to classify", max_chars=32_768)
+        submitted = st.form_submit_button("Classify text", type="primary")
+    if submitted:
+        st.session_state.pop("classification_result", None)
+        if not text.strip():
+            st.warning("Enter text to classify.")
+        else:
+            try:
+                with st.spinner("Classifying…"):
+                    st.session_state.classification_result = api.classify(text.strip())
+            except APIError as error:
+                st.error(str(error))
+
+    if prediction := st.session_state.get("classification_result"):
+        _classification_details(
+            prediction.category, prediction.confidence, prediction.model_version
+        )
 
 
 def _clear_results() -> None:
     # Corpus changes can invalidate rankings and the evidence behind an answer.
     st.session_state.pop("search_result", None)
+    _clear_chat_result()
+
+
+def _clear_chat_result() -> None:
     st.session_state.pop("chat_result", None)
 
 
@@ -60,22 +121,27 @@ def _move_page(offset: int) -> None:
 def _documents(api: APIClient) -> None:
     _upload(api)
     st.subheader("Document library")
+    category = _category_filter("Document category", on_change=_move_page, args=(0,))
     st.button("Refresh documents", on_click=_clear_results)
     if flash := st.session_state.pop("delete_success", None):
         st.success(flash)
     offset = st.session_state.get("document_offset", 0)
     try:
-        page = api.documents(offset, _PAGE_SIZE)
+        page = api.documents(offset, _PAGE_SIZE, category)
         if offset and not page.items:
             offset = max(0, (page.total - 1) // _PAGE_SIZE * _PAGE_SIZE)
             _move_page(offset)
-            page = api.documents(offset, _PAGE_SIZE)
+            page = api.documents(offset, _PAGE_SIZE, category)
     except APIError as error:
         st.error(str(error))
         return
 
     if not page.items:
-        st.info("No documents uploaded.")
+        st.info(
+            "No documents uploaded."
+            if category is None
+            else "No documents in this category."
+        )
         return
 
     end = page.offset + len(page.items)
@@ -121,6 +187,13 @@ def _documents(api: APIClient) -> None:
             f"Created: {document.created_at:%Y-%m-%d %H:%M:%S} UTC\n"
             f"Updated: {document.updated_at:%Y-%m-%d %H:%M:%S} UTC"
         )
+        _classification_details(
+            "Unclassified"
+            if document.category is None
+            else _CATEGORIES[document.category],
+            document.classification_confidence,
+            document.classifier_version,
+        )
         if document.error_message:
             st.text(document.error_message)
         confirmed = st.checkbox("Confirm deletion", key=f"confirm_{document.id}")
@@ -157,6 +230,7 @@ def _search(api: APIClient) -> None:
             horizontal=True,
         )
         top_k = st.number_input("Maximum results", min_value=1, max_value=50, value=5)
+        category = _category_filter("Search category")
         submitted = st.form_submit_button("Search", type="primary")
     if submitted:
         st.session_state.pop("search_result", None)
@@ -165,15 +239,17 @@ def _search(api: APIClient) -> None:
         else:
             try:
                 with st.spinner("Searching…"):
-                    response = api.search(query.strip(), method, top_k)
-                st.session_state.search_result = (query.strip(), response)
+                    response = api.search(query.strip(), method, top_k, category)
+                st.session_state.search_result = (query.strip(), category, response)
             except APIError as error:
                 st.error(str(error))
 
     if "search_result" not in st.session_state:
         return
-    submitted_query, response = st.session_state.search_result
+    submitted_query, submitted_category, response = st.session_state.search_result
     st.text(f"Results for {submitted_query}")
+    if submitted_category is not None:
+        st.text(f"Category: {_CATEGORIES[submitted_category]}")
     if not response.hits:
         st.info("No matching passages.")
     for hit in response.hits:
@@ -185,41 +261,163 @@ def _search(api: APIClient) -> None:
             st.text(hit.excerpt)
 
 
-def _chat(api: APIClient) -> None:
-    with st.form("chat_form"):
-        question = st.text_area("Question about your documents", max_chars=1000)
-        submitted = st.form_submit_button("Ask", type="primary")
-    if submitted:
-        st.session_state.pop("chat_result", None)
-        if not question.strip():
-            st.warning("Enter a question.")
-        else:
-            try:
-                with st.spinner("Checking document evidence…"):
-                    answer = api.chat(question.strip())
-                st.session_state.chat_result = (question.strip(), answer)
-            except APIError as error:
-                st.error(str(error))
-
-    if "chat_result" not in st.session_state:
-        return
-    submitted_question, answer = st.session_state.chat_result
-    with st.chat_message("user"):
-        st.text(submitted_question)
+def _render_assistant(
+    content: str,
+    citations: list[Citation],
+    latency_ms: int | None,
+    *,
+    abstained: bool = False,
+) -> None:
     with st.chat_message("assistant"):
-        if answer.abstained:
+        if abstained:
             st.caption("Insufficient evidence")
-        st.text(answer.answer)
-        st.caption(f"API latency · {answer.latency_ms:,} ms")
-        if answer.citations:
+        st.text(content)
+        if latency_ms is not None:
+            st.caption(f"API latency · {latency_ms:,} ms")
+        if citations:
             st.markdown("**Sources**")
-            for cited in answer.citations:
+            for cited in citations:
                 with st.container(border=True):
                     st.text(f"{cited.filename} · {_location(cited.locator)}")
                     st.text(cited.excerpt)
                     st.text(
                         f"Document ID: {cited.document_id}\nChunk ID: {cited.chunk_id}"
                     )
+
+
+def _move_history_page(offset: int) -> None:
+    st.session_state.history_offset = offset
+    st.session_state.pop("history_selection", None)
+
+
+def _conversation_label(item: ConversationSummary) -> str:
+    return f"{item.title} · {item.created_at:%Y-%m-%d %H:%M} UTC · {str(item.id)[:8]}"
+
+
+def _select_conversation(api: APIClient) -> UUID | None:
+    offset = st.session_state.get("history_offset", 0)
+    page = api.conversations(offset, _PAGE_SIZE)
+    if offset and not page.items:
+        offset = max(0, (page.total - 1) // _PAGE_SIZE * _PAGE_SIZE)
+        _move_history_page(offset)
+        page = api.conversations(offset, _PAGE_SIZE)
+
+    labels = {item.id: _conversation_label(item) for item in page.items}
+    if created_id := st.session_state.pop("new_conversation_id", None):
+        if created_id not in labels:
+            labels[created_id] = _conversation_label(api.conversation(created_id))
+        st.session_state.history_selection = created_id
+
+    if not labels:
+        st.info("Ask a question to start a saved conversation.")
+        return None
+
+    end = page.offset + len(page.items)
+    st.caption(f"Conversations {page.offset + 1}–{end} of {page.total}")
+    previous, following, new = st.columns([1, 1, 1])
+    previous.button(
+        "Previous conversations",
+        on_click=_move_history_page,
+        args=(max(0, page.offset - page.limit),),
+        disabled=page.offset == 0,
+    )
+    following.button(
+        "Next conversations",
+        on_click=_move_history_page,
+        args=(end,),
+        disabled=end >= page.total,
+    )
+    new.button("New conversation", on_click=_move_history_page, args=(0,))
+
+    if st.session_state.get("history_selection") not in labels:
+        st.session_state.pop("history_selection", None)
+    return st.selectbox(
+        "Saved conversation",
+        options=list(labels),
+        format_func=labels.__getitem__,
+        index=None,
+        placeholder="Start a new conversation",
+        key="history_selection",
+    )
+
+
+def _render_conversation(conversation: ConversationDetail) -> None:
+    st.text(conversation.title)
+    if not conversation.messages:
+        st.info("This conversation has no messages.")
+    for message in conversation.messages:
+        if message.role == "assistant":
+            _render_assistant(message.content, message.citations, message.latency_ms)
+        else:
+            with st.chat_message("user"):
+                st.text(message.content)
+
+
+def _chat(api: APIClient) -> None:
+    save = st.toggle("Save conversation history", on_change=_clear_chat_result)
+    conversation_id = None
+    conversation = None
+    if save:
+        try:
+            conversation_id = _select_conversation(api)
+            if conversation_id is not None:
+                conversation = api.conversation(conversation_id)
+        except APIError as error:
+            st.error(str(error))
+            return
+
+    with st.form("chat_form"):
+        question = st.text_area("Question about your documents", max_chars=1000)
+        category = _category_filter("Chat category", key="chat_category")
+        submitted = st.form_submit_button("Ask", type="primary")
+    if submitted:
+        _clear_chat_result()
+        if not question.strip():
+            st.warning("Enter a question.")
+        else:
+            try:
+                with st.spinner("Checking document evidence…"):
+                    answer = api.chat(
+                        question.strip(),
+                        category,
+                        conversation_id=conversation_id,
+                        create_conversation=save and conversation_id is None,
+                    )
+            except APIError as error:
+                st.error(str(error))
+            else:
+                if save:
+                    if answer.conversation_id is None or (
+                        conversation_id is not None
+                        and answer.conversation_id != conversation_id
+                    ):
+                        st.error(
+                            "The API did not confirm the saved conversation. Check history before retrying."
+                        )
+                    else:
+                        if conversation_id is None:
+                            st.session_state.history_offset = 0
+                            st.session_state.new_conversation_id = (
+                                answer.conversation_id
+                            )
+                        st.rerun()
+                else:
+                    st.session_state.chat_result = (question.strip(), category, answer)
+
+    if conversation is not None:
+        _render_conversation(conversation)
+    elif not save and (result := st.session_state.get("chat_result")):
+        submitted_question, submitted_category, answer = result
+        with st.chat_message("user"):
+            st.text(submitted_question)
+            if submitted_category is not None:
+                st.text(f"Category: {_CATEGORIES[submitted_category]}")
+        _render_assistant(
+            answer.answer,
+            answer.citations,
+            answer.latency_ms,
+            abstained=answer.abstained,
+        )
 
 
 def main() -> None:
@@ -233,13 +431,17 @@ def main() -> None:
         return
     with http:
         api = APIClient(http)
-        documents, search, chat = st.tabs(["Documents", "Search", "Chat"])
+        documents, search, chat, classify = st.tabs(
+            ["Documents", "Search", "Chat", "Classify"]
+        )
         with documents:
             _documents(api)
         with search:
             _search(api)
         with chat:
             _chat(api)
+        with classify:
+            _classify(api)
 
 
 if __name__ == "__main__":

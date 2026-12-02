@@ -30,3 +30,25 @@ uv run --locked --env-file .env.frontend pytest -q tests/e2e/test_frontend_live.
 ```
 
 Start the API and Streamlit in separate terminals. Open `http://127.0.0.1:8514`.
+
+## P1-08 · 2026-12-03 · DONE (Frontend handoff)
+
+- Verified integrated P1-07 DONE at `bbf2af0` and fast-forwarded the clean frontend worktree. On resume, preserved the pending edits and fast-forwarded through the tracker recovery at `d852ecf`. Read Backend's committed contract at `37dbaa69bc2f816bb769e0c6e56c0c8abbfa8abc`, then fast-forwarded to Integration's verified Backend baseline `4a2dd49df4b9faee175b21fbd15bafc2ef051ed2` before the live checks.
+- The Classify tab sends text to `POST /api/v1/classify` and displays the returned category, confidence and model version. The document library shows persisted classifier metadata when available. It resets pagination when the user changes category. Documents send the numeric category as a query parameter. Search and chat send it in `filters.category`. The unit test exercises category ID 0.
+- History is off by default. Saved mode lists and reads conversations over HTTP and displays messages in server order, including cited excerpts and latency. A new chat sends `create_conversation: true`. A follow-up sends the selected `conversation_id`. Turning history off sends neither. The frontend renders the saved transcript from the detail endpoint after a successful write. A fresh Streamlit session can reopen it.
+- Verified the eight local classifier artifact SHA-256 values against the frozen candidate in `experiments/classification/selection_v1.json`. Offline inference and the browser both used `distilbert-739f713f69deadb7`. The synthetic invoice text returned Finance with 89.3% displayed confidence. This is the model's uncalibrated score.
+- `uv sync --locked`, `uv lock --check`, `uv run --locked ruff check .`, and `uv run --locked ruff format --check .` exited 0. `uv run --locked --env-file .env.frontend-p108 alembic upgrade head`, `alembic current`, and `alembic check` exited 0 with revision 0001 current. Public OpenAPI on 8014 included classification and both conversation GET routes. API readiness and Streamlit health returned OK.
+- `uv run --locked pytest -q tests/unit/test_frontend_api_client.py tests/unit/test_frontend_p1_ui.py` exited 0 with 15 passed. `uv run --locked --env-file .env.frontend-p108 pytest -q` exited 0 with 150 passed in 37.99 s and one existing Starlette TestClient deprecation warning. The full run used the real public API, PostgreSQL, Qdrant, offline MiniLM, the verified classifier and local Ollama. The live Streamlit test checked classification metadata, matching and excluding category filters across documents, both search methods and chat, and saved history creation, citation restoration in a fresh session, and appending a second turn. One-off requests left the conversation count unchanged.
+- `uv run --locked --with 'playwright==1.65.3' --env-file .env.frontend-p108 python .local/p108_browser.py` exited 0 in Chrome against Streamlit on 8514. The browser verified the Finance classifier result, category inclusion and exclusion, stateless chat, a real Ollama PDF citation, reopening in a new page and appending to the same conversation ID. The one-off harness and screenshot are in ignored `.local/`.
+- After verification, both role-local databases had zero documents and chunks and Qdrant reported green with zero points. The dedicated `eda_frontend_p108` UI database retained three synthetic conversations and 12 messages from the live test and browser attempts. The regression database retained zero conversations and messages.
+- Integration & QA owns combined P1-08 acceptance. P2-05 waits for integrated P2-04.
+
+### Reproduce the live checks
+
+Use the P0 role-local ports and caches above. Set `CLASSIFIER_ARTIFACT_DIR=artifacts/models/distilbert-lr5e5` and `FRONTEND_TEST_P1_API_URL=http://127.0.0.1:8014` in an ignored `.env.frontend-p108`. Set `DATABASE_URL` to a dedicated migrated UI database on 5414, and keep `BACKEND_TEST_DATABASE_URL` pointed at the regression database. The UI tests use synthetic fixtures, and the history test persists a separate conversation per run.
+
+```powershell
+uv run --locked --env-file .env.frontend-p108 uvicorn app.main:app --host 127.0.0.1 --port 8014
+uv run --locked --env-file .env.frontend-p108 python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8514 --server.headless true
+uv run --locked --env-file .env.frontend-p108 pytest -q tests/e2e/test_frontend_live.py
+```
