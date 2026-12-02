@@ -5,6 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
 
+from app.api.v1.chat import router as chat_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.search import router as search_router
 from app.core.database import DatabaseConfigurationError, database_engine
@@ -14,6 +15,7 @@ app = FastAPI(title="AI Enterprise Document Assistant")
 app.add_middleware(DocumentUploadLimit)
 app.include_router(documents_router)
 app.include_router(search_router)
+app.include_router(chat_router)
 
 
 class HealthResponse(BaseModel):
