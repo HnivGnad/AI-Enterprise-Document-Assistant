@@ -1,20 +1,34 @@
+import json
 import re
+import subprocess
+import sys
 from dataclasses import dataclass
 from io import BytesIO
+from pathlib import Path
 from typing import BinaryIO
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZlibError
 
-import pymupdf
 from docx import Document as open_docx
 from docx.opc.exceptions import PackageNotFoundError
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 from lxml.etree import XMLSyntaxError
 
+from app.ai.preprocessing._pdf_worker import PDFExit
+
 PDF = "application/pdf"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 TXT = "text/plain"
+MAX_PDF_PAGES = 1_000
+MAX_PDF_TEXT_CHARS = 2_000_000
+PDF_TIMEOUT_SECONDS = 30
+PDF_WORKER_PATH = Path(__file__).resolve().with_name("_pdf_worker.py")
+PDF_FAILURES = {
+    PDFExit.ENCRYPTED: "Encrypted PDF documents are unsupported",
+    PDFExit.PAGE_LIMIT: "PDF document exceeds the page limit",
+    PDFExit.TEXT_LIMIT: "PDF document exceeds the extracted text limit",
+}
 MAX_DOCX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 MAX_DOCX_MEMBERS = 10_000
 
@@ -49,21 +63,35 @@ def parse_pdf(content: bytes) -> list[ParsedSection]:
     if b"%PDF-" not in content[:1024]:
         raise ParseError("Invalid PDF document")
     try:
-        with pymupdf.open(stream=content, filetype="pdf") as document:
-            if (
-                document.needs_pass
-                or document.is_encrypted
-                or (document.metadata or {}).get("encryption")
-            ):
-                raise ParseError("Encrypted PDF documents are unsupported")
-            if document.is_repaired:
-                raise ParseError("Invalid PDF document")
-            return [
-                ParsedSection(page.get_text(sort=True), page_number=index)
-                for index, page in enumerate(document, start=1)
-            ]
-    except RuntimeError:
-        raise ParseError("Invalid PDF document") from None
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(PDF_WORKER_PATH),
+                str(MAX_PDF_PAGES),
+                str(MAX_PDF_TEXT_CHARS),
+            ],
+            input=content,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=PDF_TIMEOUT_SECONDS,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise ParseError("PDF document exceeds the extraction time limit") from None
+    except OSError:
+        raise ParseError("PDF extraction failed") from None
+    if result.returncode != 0:
+        raise ParseError(PDF_FAILURES.get(result.returncode, "Invalid PDF document"))
+
+    try:
+        return [
+            ParsedSection(text, page_number=page_number)
+            for page_number, text in json.loads(result.stdout)
+        ]
+    except (ValueError, TypeError):
+        raise ParseError("PDF extraction failed") from None
 
 
 def iter_docx_sections(container, prefix: str = ""):
