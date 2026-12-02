@@ -41,3 +41,8 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 - Started Uvicorn on an available localhost port. HTTP smoke confirmed `GET /health` returned `{"status":"ok"}` and `GET /openapi.json` described the health response.
 - The installed Codex app server accepted strict configuration and its `config/read` response contained the trusted project layer and an effective agent thread limit of 5. Parsed all five role TOMLs and checked tracker coverage for the 29 roadmap tasks and their dependencies.
 - Next eligible tasks are P0-02 (Backend) and P0-09 (Search & RAG). Docker was unavailable on PATH during setup. Database, vector store, LLM and Compose checks are assigned to their roadmap tasks.
+
+## Integration preparation · 2026-12-02
+
+- Docker Desktop 4.93.0 is reachable from the owning Windows account. The integration-only PostgreSQL 17.12 container accepts connections at `127.0.0.1:5415`.
+- Locked environment setup, lockfile check, Ruff lint and format, one foundation test, and live `/health` and OpenAPI on `127.0.0.1:8015` passed. See the [integration log](workers/integration.md) for the commands and handoff status.

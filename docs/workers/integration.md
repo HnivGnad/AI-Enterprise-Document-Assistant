@@ -6,3 +6,10 @@ Initial queue state for this worktree.
 - Branch-local task evidence. No feature task started.
 
 For each task, append a dated entry with status, dependencies, exact verification commands and exit codes, artifacts, blockers, and the next action. The commit containing the entry identifies the handoff.
+
+## 2026-12-02 · P0-02 and P0-09 verification preparation
+
+- Integrated prerequisite P0-01 is DONE. Backend has first access to `pyproject.toml`, `uv.lock`, and `.env.example`. The two worker branches were at foundation `e457f05966942e4777b217ae442849644f98c357` during preparation.
+- `docker version` reported Docker Desktop 4.93.0 and Engine 29.8.1 on `desktop-linux`. Started `eda-integration-postgres` from cached `postgres:17-alpine` with `docker run --detach --pull never --name eda-integration-postgres --label com.openai.eda.role=integration --publish 127.0.0.1:5415:5432` and local test database settings (exit 0). `docker exec eda-integration-postgres pg_isready -U eda -d eda` and `docker exec eda-integration-postgres psql -U eda -d eda -Atc 'SHOW server_version'` both exited 0 and reported readiness and PostgreSQL 17.12. A TCP client connected to `127.0.0.1:5415` successfully.
+- `uv sync --locked --offline` exited 1 because the pinned Ruff wheel was absent from the cache. `uv sync --locked`, `uv lock --check`, `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, and `uv run --locked pytest -q` then exited 0. Pytest reported 1 pass. `.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8015` served `/health` and `/openapi.json`. `Invoke-RestMethod` confirmed `{"status":"ok"}` and the health route's OpenAPI 200 response. The smoke check exited 0 and stopped its Uvicorn process.
+- `Invoke-RestMethod -TimeoutSec 3 http://127.0.0.1:11434/api/tags` failed with connection refused. No Ollama executable was on PATH or at the default per-user install path. Real provider generation awaits a local runtime and model. Migration acceptance awaits the Backend handoff. Inspect the exact committed worker logs and test the handoffs in dependency order as they arrive.
