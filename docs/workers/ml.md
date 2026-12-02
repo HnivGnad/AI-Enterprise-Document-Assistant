@@ -1,8 +1,20 @@
 # Machine Learning and Deep Learning
 
-Initial queue state for this worktree.
+## P1-01 · 2026-12-02 · IN_PROGRESS
 
-- Next work. P1-01 waits for integrated P0-12.
-- Branch-local task evidence. No feature task started.
+Integrated P0-12 is DONE at `f9f7233`. Verified the integrated tracker and
+fast-forwarded the clean `feature/ml` worktree to that commit before editing.
+This branch is the sole dependency and lockfile writer for P1-01 through P1-07
+under the operator's coordination with Integration. Integration owns project
+tracker and merge acceptance.
 
-For each task, append a dated entry with status, dependencies, exact verification commands and exit codes, artifacts, blockers, and the next action. The commit containing the entry identifies the handoff.
+## P1-01 · DONE
+
+`uv sync --locked`, `uv run --locked ruff check ml`, `uv run --locked ruff format --check ml`,
+and `uv run --locked python -m ml.datasets.corpus` exited 0. The manifest has 216
+documents across 72 families, 36 per label, no empty text, duplicate IDs or
+exact duplicate bodies, and 10/13/18 min/median/max whitespace words.
+The LF-normalized source SHA-256 is
+`93d96a01be5c143c7984340233555fc19e56380c55e81caaba6348bf2dd3f11b`.
+Original synthetic CC0-1.0 provenance, label boundaries and limits are in the
+dataset card. Independent annotation was unavailable. P1-02 is eligible.
