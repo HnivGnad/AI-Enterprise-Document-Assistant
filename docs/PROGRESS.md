@@ -12,7 +12,7 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 | P0-06 | TODO | See AGENTS.md §10. |
 | P0-07 | TODO | See AGENTS.md §10. |
 | P0-08 | TODO | See AGENTS.md §10. |
-| P0-09 | TODO | See AGENTS.md §10. |
+| P0-09 | DONE | RAG handoff `5fc0eb5bfaa630cd3c021bef435b066c8bc70643`. Adapter tests and real CPU generation with a pinned Ollama model passed. P0-10 also requires P0-08. |
 | P0-10 | TODO | See AGENTS.md §10. |
 | P0-11 | TODO | See AGENTS.md §10. |
 | P0-12 | TODO | See AGENTS.md §10. |

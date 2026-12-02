@@ -14,6 +14,8 @@ These definitions guide P0–P2 implementation. Each task adds concrete Pydantic
 
 Use UUID strings at serialization boundaries, UTC ISO 8601 timestamps across HTTP, and a nullable locator with a positive, one-based PDF page number or a DOCX/TXT paragraph or section reference. Page numbers are omitted when unavailable. Use dependency injection for external adapters. Ordinary unit tests use deterministic fakes. Public response models and serialized fields remain stable through compatible changes.
 
+`GenerationProvider.generate(prompt, *, system_prompt=None)` returns complete text for an already-bounded prompt. `GenerationUnavailable` means a transport or upstream HTTP failure. `InvalidGenerationResponse` means the provider returned unusable or incomplete output. `OllamaGenerator` accepts a loopback HTTP URL with an explicit port and configurable model, context tokens, output tokens, temperature and socket timeout.
+
 ## HTTP surface
 
 All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"}` and makes no database, model or vector-service calls. `GET /ready` checks the configured PostgreSQL connection. It returns `200 {"status":"ok"}` when the check succeeds and `503 {"status":"unavailable"}` when configuration or connectivity prevents it.
