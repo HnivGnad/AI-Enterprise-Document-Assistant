@@ -46,4 +46,5 @@ Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md
 
 - Docker Desktop 4.93.0 is reachable from the owning Windows account. The integration-only PostgreSQL 17.12 container accepts connections at `127.0.0.1:5415`.
 - Locked environment setup, lockfile check, Ruff lint and format, one foundation test, and live `/health` and OpenAPI on `127.0.0.1:8015` passed. See the [integration log](workers/integration.md) for the commands and handoff status.
-- The P0-02/P0-03 follow-up `5fb56ee223492d9e5ed6d45cb62a38db1a0f8dc3` passed 71 tests and live upload limit checks with both `Content-Length` and chunked requests. PDF extraction resource bounds remain open for the P0 gate.
+- The P0-02/P0-03 follow-up `5fb56ee223492d9e5ed6d45cb62a38db1a0f8dc3` passed 71 tests and live upload limit checks with both `Content-Length` and chunked requests.
+- The P0-04 follow-up `a5b597261dc574a06b4be67b1d6e9029dd585db9` passed 94 tests, including bounded PDF extraction and rejection without persistence. Native peak memory has no separate cap.
