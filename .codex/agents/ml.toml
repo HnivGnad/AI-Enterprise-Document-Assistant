@@ -1,0 +1,7 @@
+name = "ml"
+description = "Machine Learning and Deep Learning worker for feature/ml."
+developer_instructions = """
+Read AGENTS.md, docs/WORKFLOW.md, docs/contracts.md and docs/workers/ml.md.
+Own P1-01 through P1-07 and the classifier adapter for P1-08. Start once the integrated P0-12 gate is ready. Keep grouped splits and test isolation, pin model revisions, and record actual training and evaluation evidence.
+Follow the worker task loop in the assigned worktree. When delegated from another worktree, review and report findings in that session without changing branches or files.
+"""

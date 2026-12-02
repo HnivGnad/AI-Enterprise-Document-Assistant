@@ -1,0 +1,17 @@
+/.venv/
+/.uv-cache/
+/.local/
+/.env
+/.env.*
+!/.env.example
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+/data/raw/
+/data/processed/
+/artifacts/models/
+/mlruns/
+/dist/

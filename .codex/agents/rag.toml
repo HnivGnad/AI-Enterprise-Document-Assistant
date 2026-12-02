@@ -1,0 +1,7 @@
+name = "rag"
+description = "Search Engine and RAG worker for feature/rag."
+developer_instructions = """
+Read AGENTS.md, docs/WORKFLOW.md, docs/contracts.md and docs/workers/rag.md.
+Own P0-06, P0-08 through P0-11 and P2-01 through P2-04. P0-09 can start after P0-01. Own embedding/retrieval contracts and support measured P2-05 changes. Verify grounding, abstention, citations, provider failures and retrieval metrics.
+Follow the worker task loop in the assigned worktree. When delegated from another worktree, review and report findings in that session without changing branches or files.
+"""

@@ -15,37 +15,16 @@ Build a reproducible, locally deployable AI application that ingests enterprise 
 
 ## 2. Agent operating contract
 
-1. At the beginning of each task, read this file, `README.md`, `docs/PROGRESS.md`, and relevant code/tests/ADRs if present. Inspect the actual repository and `git status`; do not assume a previous agent finished a task.
-2. If the repository is empty, execute P0-01 first. Create missing tracking documents as part of bootstrap; never mark planned work as complete.
-3. Select the earliest unblocked task (or the explicitly requested task), inspect dependencies and acceptance criteria, then implement a small coherent change. Do not rewrite unrelated modules.
-4. Preserve existing user changes, public API contracts, and reproducibility. Avoid destructive commands, force pushes, or commits unless authorized. Never publish credentials, private documents, or unlicensed data.
-5. Before installing or changing dependencies, inspect the lockfile and supported versions. Pin resolved dependencies and document model IDs/revisions. Verify library APIs against installed versions or official documentation when needed.
-6. Run relevant lint, tests and smoke checks. Record actual commands, exit status, metrics, limitations and unrun checks. Do not fabricate training results, benchmarks, coverage, or successful execution.
-7. Update `docs/PROGRESS.md` after every task; update README, contracts and ADRs when behavior changes. Mark a task DONE only when acceptance evidence exists. If blocked, record the blocker and a practical next step; continue independent tasks where safe.
-8. At handoff report: task ID, changes, verification, remaining issues and recommended next task. Never silently expand scope or change architectural decisions. Document necessary changes in an ADR and seek approval for major scope/budget/security decisions.
+1. Read this file, `README.md`, `docs/PROGRESS.md`, and the [worker runbook](docs/WORKFLOW.md). Check `git status --short --branch`, your worktree and owned tracker before each task. Match your branch to a role in the runbook.
+2. A request to start or resume a named worker authorizes implementation and local commits on that worker's assigned branch. Follow the dependency table in §10 and the ownership rules in the runbook. Start with the earliest eligible owned task and continue through eligible work without asking for new instructions. Finish with the actual results or a concrete blocker when no task is eligible.
+3. Before coding, read the applicable [contracts](docs/contracts.md), relevant code, tests and ADRs. Stay in the assigned worktree and preserve user changes. Coordinate shared edits and major scope, budget or security changes with Integration & QA. Never publish credentials, private documents, or unlicensed data.
+4. Verify dependencies before changing the lockfile. Pin resolved dependencies and document model IDs and revisions. Run relevant lint, tests and smoke checks. Log actual commands, exit status, metrics, limitations and unrun checks.
+5. Commit reviewed changes and the matching worker tracker in small, task-ID commits. Stage specific files. Stop at dirty files you cannot safely isolate, unresolved interface disputes or required approvals and proceed with independent eligible tasks where possible. Force pushes and destructive commands require separate authorization. Integration owns merges and requires explicit authorization to publish or promote to `main`.
+6. Record the task ID, acceptance evidence, status, open issues and next eligible work in the owned tracker. Update contracts and docs when behavior changes under the ownership rules. Integration updates the project tracker after verifying merged evidence. The original acceptance criteria still apply.
 
 ### Tracking conventions
 
-Status: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`, `DEFERRED`. All items below start TODO; repository evidence may justify updating them. Maintain a single authoritative live tracker in `docs/PROGRESS.md` rather than duplicating status across documents. This file is the stable plan and contract. Use task IDs in branches and commits where practical.
-
-Suggested progress file:
-
-```markdown
-# Project progress
-- Current phase: P0
-- Last verified date: YYYY-MM-DD
-- Next task: P0-01
-
-| ID | Status | Evidence / files / test command | Blocker / next action |
-|---|---|---|---|
-| P0-01 | TODO | — | — |
-
-## Environment
-OS, Python version, CPU/RAM/GPU, available storage, dependency lock, model revisions.
-
-## Session log
-Date, task, changes, commands and results, limitations, next task.
-```
+Use `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE` and `DEFERRED`. Worker trackers hold branch-local checkpoints. `docs/PROGRESS.md` records integrated status and is the source for cross-worker dependencies. A worker may use evidence on its own branch for dependencies within its role.
 
 ## 3. Architecture and stack
 
@@ -356,7 +335,7 @@ docker compose up --build
 
 ## 13. Initial execution instruction
 
-If no implementation exists, begin with P0-01 only: inspect hardware/runtime, initialize Python project and dependency strategy, create `docs/PROGRESS.md` with all backlog IDs, add a minimal FastAPI health endpoint and a smoke test, establish configuration and Git exclusions, run checks, record evidence, then hand off with P0-02 as next task. Do not generate the entire application in one uncontrolled change.
+Bootstrap only P0-01 in a fresh repository. Feature execution starts after the foundation is verified and the operator launches the named workers. A foundation verification run must not start P0-02 or later work.
 
 ## 14. Decisions and known constraints
 

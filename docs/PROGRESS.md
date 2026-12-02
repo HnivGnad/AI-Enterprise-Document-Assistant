@@ -1,0 +1,43 @@
+# Project progress
+
+Current phase is P0. The task table tracks integrated acceptance. See [AGENTS.md](../AGENTS.md) §10 for dependencies and acceptance criteria and the [runbook](WORKFLOW.md) for ownership and worker logs.
+
+| ID | Status | Evidence or next action |
+|---|---|---|
+| P0-01 | DONE | Locked Python environment, FastAPI liveness and OpenAPI smoke, lint and unit test. See verification below. |
+| P0-02 | TODO | See AGENTS.md §10. |
+| P0-03 | TODO | See AGENTS.md §10. |
+| P0-04 | TODO | See AGENTS.md §10. |
+| P0-05 | TODO | See AGENTS.md §10. |
+| P0-06 | TODO | See AGENTS.md §10. |
+| P0-07 | TODO | See AGENTS.md §10. |
+| P0-08 | TODO | See AGENTS.md §10. |
+| P0-09 | TODO | See AGENTS.md §10. |
+| P0-10 | TODO | See AGENTS.md §10. |
+| P0-11 | TODO | See AGENTS.md §10. |
+| P0-12 | TODO | See AGENTS.md §10. |
+| P1-01 | TODO | See AGENTS.md §10. |
+| P1-02 | TODO | See AGENTS.md §10. |
+| P1-03 | TODO | See AGENTS.md §10. |
+| P1-04 | TODO | See AGENTS.md §10. |
+| P1-05 | TODO | See AGENTS.md §10. |
+| P1-06 | TODO | See AGENTS.md §10. |
+| P1-07 | TODO | See AGENTS.md §10. |
+| P1-08 | TODO | See AGENTS.md §10. |
+| P2-01 | TODO | See AGENTS.md §10. |
+| P2-02 | TODO | See AGENTS.md §10. |
+| P2-03 | TODO | See AGENTS.md §10. |
+| P2-04 | TODO | See AGENTS.md §10. |
+| P2-05 | TODO | See AGENTS.md §10. |
+| P2-06 | TODO | See AGENTS.md §10. |
+| P2-07 | TODO | See AGENTS.md §10. |
+| P2-08 | TODO | See AGENTS.md §10. |
+| P2-09 | TODO | See AGENTS.md §10. |
+
+## Foundation verification · 2026-12-02
+
+- Windows x64, Python 3.11.16, uv 0.12.21, Git 2.55.0, Codex CLI 0.171.0-alpha.13.2. Intel Core i7-11800H (16 logical processors), 31.7 GiB RAM and about 333 GiB free on D:. Windows reported Intel UHD Graphics for the active adapter. Training acceleration remains unverified.
+- `uv sync --locked`, `uv lock --check`, `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, and `uv run --locked pytest -q` exited 0. Pytest reported 1 passing test.
+- Started Uvicorn on an available localhost port. HTTP smoke confirmed `GET /health` returned `{"status":"ok"}` and `GET /openapi.json` described the health response.
+- The installed Codex app server accepted strict configuration and its `config/read` response contained the trusted project layer and an effective agent thread limit of 5. Parsed all five role TOMLs and checked tracker coverage for the 29 roadmap tasks and their dependencies.
+- Next eligible tasks are P0-02 (Backend) and P0-09 (Search & RAG). Docker was unavailable on PATH during setup. Database, vector store, LLM and Compose checks are assigned to their roadmap tasks.

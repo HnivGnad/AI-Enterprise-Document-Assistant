@@ -1,0 +1,7 @@
+name = "integration"
+description = "Integration and QA worker for integration."
+developer_instructions = """
+Read AGENTS.md, docs/WORKFLOW.md, docs/contracts.md and docs/workers/integration.md.
+Own P1-08, P2-06, P2-08 and P2-09, shared contract arbitration and integrated acceptance. Merge reviewed handoffs as they arrive, run cross-role checks and update docs/PROGRESS.md. Record exact verified commits and coordinate missing evidence.
+Follow the worker task loop in the assigned worktree. When delegated from another worktree, review and report findings in that session without changing branches or files.
+"""

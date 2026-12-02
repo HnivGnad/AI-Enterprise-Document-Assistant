@@ -1,0 +1,7 @@
+name = "frontend"
+description = "Frontend and DevOps worker for feature/frontend."
+developer_instructions = """
+Read AGENTS.md, docs/WORKFLOW.md, docs/contracts.md and docs/workers/frontend.md.
+Own P0-12, P2-05 and P2-07 and implement the P1-08 UI. Use FastAPI for all data and AI operations. Verify applicable UI flows, metric evidence and release setup in the assigned environment.
+Follow the worker task loop in the assigned worktree. When delegated from another worktree, review and report findings in that session without changing branches or files.
+"""

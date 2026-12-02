@@ -1,0 +1,35 @@
+# Shared interfaces and API contracts
+
+These definitions guide P0–P2 implementation. Only the liveness route exists in the foundation. Each task adds concrete Pydantic schemas, OpenAPI and consumer tests for the routes it implements. AGENTS.md §§6–8 define the required fields, lifecycle and AI behavior.
+
+## In-process boundaries
+
+| Provider → consumer | Interface and invariants |
+|---|---|
+| Backend → Search & RAG | READY chunk lookup accepts candidate chunk UUIDs and shared filters and returns authoritative document and chunk records with text and source locators. Missing, deleted or non-READY candidates are excluded before ranking or citation. BM25 reads the same READY corpus. Backend owns metadata. Search & RAG owns scoring. |
+| Search & RAG → Backend | The embedding adapter encodes an ordered batch of texts into one normalized vector per input and reports model revision and dimensions. Backend stores vectors under stable chunk UUIDs via Qdrant. A mismatch in model revision or dimension requires a compatible reindex or collection. |
+| ML → Backend | The classifier takes normalized document text and returns category ID (0–5 in the fixed label order), display label, confidence with documented semantics and artifact version. The adapter owns artifact loading and deterministic text length policy. The API owns validation and persistence. |
+| Search & RAG → API and eval | Retrieval takes a query, method, top-k and shared filters. It returns ordered hits with UUIDs, excerpts, locators, score and rank. Generation takes a question and bounded retrieved evidence with source IDs. The service validates citations and returns a grounded answer or abstention. Provider failure is distinguishable from insufficient evidence. |
+| API → Frontend | The client consumes typed JSON or multipart HTTP via FastAPI. It displays API-supplied labels, scores, citations, status and errors. It never writes directly to a database or implements retrieval or generation. |
+
+Use UUID strings at serialization boundaries, UTC ISO 8601 timestamps across HTTP, and a nullable locator with a positive, one-based PDF page number or a DOCX/TXT paragraph or section reference. Page numbers are omitted when unavailable. Use dependency injection for external adapters. Ordinary unit tests use deterministic fakes. Public response models and serialized fields remain stable through compatible changes.
+
+## HTTP surface
+
+All domain routes are under `/api/v1`. The operative foundation contract is `GET /health` → `200 {"status":"ok"}`. Liveness makes no database, model or vector-service calls. Report readiness separately when dependencies are introduced.
+
+| Route | Request and successful result | Delivery |
+|---|---|---|
+| `POST /documents` | Multipart file. Return document ID and lifecycle status. Validate format, size, safe name and hash. | P0 |
+| `GET /documents`, `GET /documents/{id}` | Paginated list with status/category filters or a single document. Return document metadata and processing status. Category applies once classification lands. | P0/P1 |
+| `DELETE /documents/{id}`, `POST /documents/{id}/reindex` | Remove data and index entries or rebuild idempotently from the stored source. Include cleanup and consistency tests. | P0 |
+| `POST /search` | Query, method, top-k and optional filters → ordered hits with document/chunk UUIDs, filename, excerpt, locator, rank, score and method. BM25 and dense ship first. Category, RRF and reranking follow their roadmap. | P0/P1/P2 |
+| `POST /chat` | Question and optional conversation ID → answer, citations, abstention, latency and optional conversation ID. Citation fields are document/chunk UUIDs, filename, locator and excerpt. | P0/P1 |
+| `POST /classify` | Text → category, confidence and model version. | P1 |
+| `GET /conversations`, `GET /conversations/{id}` | Conversation list or a conversation with ordered messages and citations. | P1 |
+| `POST /summarize` | Document ID → grounded summary with source citations or explicit insufficiency. | P2 |
+| `GET /metrics` | Aggregate operational and experiment measurements without sensitive content. | P2 |
+
+Use `404` for missing entities, `409` for conflicts such as duplicate hashes, `413` for oversized uploads, `415` for unsupported media, `422` for invalid requests and `503` for unavailable dependencies or models. Keep error details sanitized and stable for the client. Bound pagination, top-k, lengths and timeouts. Record concrete schema and error examples in OpenAPI when each endpoint is built.
+
+Consumer tests validate fields rather than coupling to implementation classes. A breaking schema, locator, scoring or artifact change requires a coordinated change owned by Integration and reviewed by the provider and affected consumers before merging.

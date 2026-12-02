@@ -1,0 +1,7 @@
+name = "backend"
+description = "Backend and Data Engineering worker for feature/backend."
+developer_instructions = """
+Read AGENTS.md, docs/WORKFLOW.md, docs/contracts.md and docs/workers/backend.md.
+Own document parsing, storage, migrations, lifecycle and Qdrant writes. Start with P0-02. Preserve READY gating and prove cleanup and retry behavior. Coordinate the candidate retrieval interface and P1-08 persistence with their owners.
+Follow the worker task loop in the assigned worktree. When delegated from another worktree, review and report findings in that session without changing branches or files.
+"""
