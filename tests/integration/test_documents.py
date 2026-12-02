@@ -14,6 +14,7 @@ from app.ai.preprocessing import chunking, parsing
 from app.ai.preprocessing.parsing import DOCX, PDF
 from app.core.document_storage import LocalDocumentStorage
 from app.models.db import Document, DocumentChunk
+from ml.inference.classifier import ArtifactClassifier
 
 DOCUMENTS = "/api/v1/documents"
 
@@ -326,3 +327,57 @@ def test_pdf_limits_return_422_without_persisting_upload(
             )
             is None
         )
+
+
+def test_document_classification_persists_through_unconfigured_reindex(
+    upload_environment, request_api, monkeypatch, tmp_path
+):
+    payload = f"Invoice approval {uuid4().hex}".encode()
+    with monkeypatch.context() as configured:
+        configured.setenv("CLASSIFIER_ARTIFACT_DIR", str(tmp_path / "test-model"))
+        configured.setattr(
+            ArtifactClassifier,
+            "load",
+            lambda path: ArtifactClassifier(
+                lambda text: [0, 0.8, 0.2, 0, 0, 0], "fixture", "fixture"
+            ),
+        )
+        response = request_api(
+            "POST", DOCUMENTS, files={"file": ("invoice.txt", payload, "text/plain")}
+        )
+        assert response.status_code == 201
+        initial = response.json()
+
+    assert initial["category"] == 1
+    assert initial["classification_confidence"] == 0.8
+    assert initial["classifier_version"] == "fixture"
+
+    monkeypatch.delenv("CLASSIFIER_ARTIFACT_DIR", raising=False)
+    rebuilt = request_api("POST", f"{DOCUMENTS}/{initial['id']}/reindex").json()
+    assert rebuilt["status"] == "READY"
+    for key in ("category", "classification_confidence", "classifier_version"):
+        assert rebuilt[key] == initial[key]
+
+
+def test_invalid_configured_classifier_keeps_document_recoverable(
+    upload_environment, request_api, monkeypatch, tmp_path
+):
+    monkeypatch.setenv(
+        "CLASSIFIER_ARTIFACT_DIR", str(tmp_path / "missing-private-artifact")
+    )
+    response = request_api(
+        "POST",
+        DOCUMENTS,
+        files={"file": ("invoice.txt", uuid4().hex.encode(), "text/plain")},
+    )
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Classification service unavailable"}
+
+    (source,) = upload_environment.iterdir()
+    document_id = UUID(hex=source.name)
+    detail = request_api("GET", f"{DOCUMENTS}/{document_id}").json()
+    assert detail["status"] == "FAILED" and detail["category"] is None
+
+    monkeypatch.delenv("CLASSIFIER_ARTIFACT_DIR")
+    rebuilt = request_api("POST", f"{DOCUMENTS}/{document_id}/reindex").json()
+    assert rebuilt["status"] == "READY" and rebuilt["category"] is None
