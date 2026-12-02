@@ -22,7 +22,7 @@ All domain routes are under `/api/v1`. `GET /health` returns `200 {"status":"ok"
 
 | Route | Request and successful result | Delivery |
 |---|---|---|
-| `POST /documents` | Multipart `file`. Returns `201` with document metadata in `PENDING` through P0-04. Validates the filename, media type, file size, hash and parseability. Corrupt, encrypted and textless documents return `422`. | P0 |
+| `POST /documents` | Multipart `file`. Returns `201` with document metadata. At P0-05, upload persists `PENDING` before preprocessing, then returns `PROCESSING` after prepared chunks are saved or `FAILED` for a deterministic preprocessing failure. Corrupt, encrypted and textless documents return `422`. Publication as `READY` follows vector indexing in P0-07. | P0 |
 | `GET /documents`, `GET /documents/{id}` | Returns `{items, offset, limit, total}` with optional `status` and `category` filters, or a single document with processing status. Responses omit the storage path and hash. Classification populates category in P1. | P0/P1 |
 | `DELETE /documents/{id}` | Returns `204` after cleanup. Persists `DELETING` before cleanup so a failed attempt can be retried. Vector cleanup follows in P0-07. | P0 |
 | `POST /documents/{id}/reindex` | Rebuild idempotently from stored source. Include cleanup and consistency tests. | P0 |
