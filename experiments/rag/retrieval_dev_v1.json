@@ -1,0 +1,1192 @@
+{
+  "dataset": "rag-pilot-v1",
+  "dataset_sha256": "d6039ec4595e71d120d6738f9761f305fdeb53e66e0ea28c76ab18b6fa65c4ae",
+  "split": "dev",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "max_tokens": 256,
+  "special_tokens": 2,
+  "device": "2.10.0+cpu CPU, two threads",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "excluded": {
+    "CH-03": "384 tokens exceed the pinned model's 256-token limit"
+  },
+  "variants": {
+    "CH-01": {
+      "documents": 8,
+      "chunks": 32,
+      "max_total_tokens": 128,
+      "index_seconds": 1.109,
+      "methods": {
+        "bm25": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr_at_5": 0.9667,
+          "ndcg_at_5": 0.9754,
+          "p50_ms": 2.013,
+          "p95_ms": 2.814,
+          "latency_samples": 54,
+          "unanswerable_returned_hits": 3,
+          "cases": [
+            {
+              "case": "d01",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d02",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 0.5,
+              "ndcg_at_5": 0.6309297535714575,
+              "returned": 5
+            },
+            {
+              "case": "d03",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d04",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d05",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d06",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d07",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d08",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d09",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d10",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d11",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d12",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d13",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d14",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d15",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d16",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d17",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d18",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            }
+          ]
+        },
+        "semantic": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr_at_5": 0.9667,
+          "ndcg_at_5": 0.9754,
+          "p50_ms": 45.367,
+          "p95_ms": 61.485,
+          "latency_samples": 54,
+          "unanswerable_returned_hits": 3,
+          "cases": [
+            {
+              "case": "d01",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d02",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d03",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d04",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d05",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d06",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d07",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d08",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 0.5,
+              "ndcg_at_5": 0.6309297535714575,
+              "returned": 5
+            },
+            {
+              "case": "d09",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d10",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d11",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d12",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d13",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d14",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d15",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d16",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d17",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d18",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            }
+          ]
+        }
+      }
+    },
+    "CH-02": {
+      "documents": 8,
+      "chunks": 24,
+      "max_total_tokens": 171,
+      "index_seconds": 1.113,
+      "methods": {
+        "bm25": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr_at_5": 0.9667,
+          "ndcg_at_5": 0.9754,
+          "p50_ms": 1.893,
+          "p95_ms": 2.417,
+          "latency_samples": 54,
+          "unanswerable_returned_hits": 3,
+          "cases": [
+            {
+              "case": "d01",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d02",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 0.5,
+              "ndcg_at_5": 0.6309297535714575,
+              "returned": 5
+            },
+            {
+              "case": "d03",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d04",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d05",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d06",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d07",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d08",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d09",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d10",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d11",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d12",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d13",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d14",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d15",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d16",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d17",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d18",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            }
+          ]
+        },
+        "semantic": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "p50_ms": 43.695,
+          "p95_ms": 53.698,
+          "latency_samples": 54,
+          "unanswerable_returned_hits": 3,
+          "cases": [
+            {
+              "case": "d01",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d02",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d03",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d04",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d05",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d06",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d07",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d08",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d09",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d10",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d11",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d12",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d13",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d14",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d15",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d16",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d17",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d18",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            }
+          ]
+        }
+      }
+    },
+    "CH-04": {
+      "documents": 8,
+      "chunks": 32,
+      "max_total_tokens": 128,
+      "index_seconds": 1.057,
+      "methods": {
+        "bm25": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "p50_ms": 1.991,
+          "p95_ms": 2.326,
+          "latency_samples": 54,
+          "unanswerable_returned_hits": 3,
+          "cases": [
+            {
+              "case": "d01",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d02",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d03",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d04",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d05",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d06",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d07",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d08",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d09",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d10",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d11",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d12",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d13",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d14",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d15",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d16",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d17",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d18",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            }
+          ]
+        },
+        "semantic": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "p50_ms": 43.899,
+          "p95_ms": 52.108,
+          "latency_samples": 54,
+          "unanswerable_returned_hits": 3,
+          "cases": [
+            {
+              "case": "d01",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d02",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d03",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d04",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d05",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d06",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d07",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d08",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d09",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d10",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d11",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d12",
+              "reference_spans": 1,
+              "covered_spans": 1,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.2,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d13",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d14",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d15",
+              "reference_spans": 2,
+              "covered_spans": 2,
+              "recall_at_5": 1.0,
+              "precision_at_5": 0.4,
+              "mrr_at_5": 1.0,
+              "ndcg_at_5": 1.0,
+              "returned": 5
+            },
+            {
+              "case": "d16",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d17",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            },
+            {
+              "case": "d18",
+              "reference_spans": 0,
+              "covered_spans": 0,
+              "recall_at_5": null,
+              "precision_at_5": null,
+              "mrr_at_5": null,
+              "ndcg_at_5": null,
+              "returned": 5
+            }
+          ]
+        }
+      }
+    }
+  }
+}
