@@ -20,11 +20,13 @@ from app.ai.preprocessing.parsing import (
     ParseError,
     parse_document,
 )
+from app.core.classifier import classify_sections
 from app.core.document_storage import LocalDocumentStorage
 from app.models.db import Document, DocumentChunk, DocumentStatus
 from app.repositories.documents import DocumentRepository
 from app.repositories.vectors import VectorStore, VectorUnavailable
 from app.services.document_indexing import EmbeddingProvider, vector_points
+from ml.inference.classifier import ClassifierUnavailable, InvalidClassifierInput
 
 logger = logging.getLogger(__name__)
 
@@ -152,17 +154,33 @@ class DocumentService:
         try:
             with self.session.begin_nested():
                 source_sections = (
-                    sections if sections is not None else self._read_source(document)
+                    list(sections)
+                    if sections is not None
+                    else self._read_source(document)
                 )
+                if classification := classify_sections(source_sections):
+                    document.category = classification.category_id
+                    document.classification_confidence = classification.confidence
+                    document.classifier_version = classification.model_version
                 chunks = self._replace_chunks(document, source_sections)
                 self.vectors.replace(
                     document.id, vector_points(document, chunks, self.embedder)
                 )
-        except (ParseError, PreprocessingError, EmbeddingInputError):
+        except (
+            ParseError,
+            PreprocessingError,
+            EmbeddingInputError,
+            InvalidClassifierInput,
+        ):
             self._index_failed(
                 document, "Document text could not be prepared for indexing"
             )
             return document
+        except ClassifierUnavailable:
+            self._index_failed(
+                document, "Document classifier unavailable. Retry reindex."
+            )
+            raise DocumentError(503, "Classification service unavailable") from None
         except (VectorUnavailable, EmbeddingUnavailable, OSError):
             self._index_failed(document, "Document index unavailable. Retry reindex.")
             raise DocumentError(503, "Document indexing unavailable") from None
