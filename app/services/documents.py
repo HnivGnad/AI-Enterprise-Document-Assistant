@@ -1,3 +1,4 @@
+import logging
 import re
 from collections.abc import Iterable
 from hashlib import sha256
@@ -5,15 +6,12 @@ from pathlib import PurePosixPath
 from typing import BinaryIO
 from uuid import UUID, uuid4, uuid5
 
+from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.ai.preprocessing.chunking import (
-    ChunkTokenizer,
-    LocalTokenizer,
-    PreprocessingError,
-    build_chunks,
-)
+from app.ai.embeddings.minilm import EmbeddingInputError, EmbeddingUnavailable
+from app.ai.preprocessing.chunking import PreprocessingError, build_chunks
 from app.ai.preprocessing.parsing import (
     DOCX,
     PDF,
@@ -25,6 +23,10 @@ from app.ai.preprocessing.parsing import (
 from app.core.document_storage import LocalDocumentStorage
 from app.models.db import Document, DocumentChunk, DocumentStatus
 from app.repositories.documents import DocumentRepository
+from app.repositories.vectors import VectorStore, VectorUnavailable
+from app.services.document_indexing import EmbeddingProvider, vector_points
+
+logger = logging.getLogger(__name__)
 
 MEDIA_TYPES = {
     ".pdf": PDF,
@@ -84,13 +86,15 @@ class DocumentService:
         session: Session,
         storage: LocalDocumentStorage,
         max_bytes: int,
-        tokenizer: ChunkTokenizer | None = None,
+        embedder: EmbeddingProvider,
+        vectors: VectorStore,
     ) -> None:
         self.session = session
         self.repository = DocumentRepository(session)
         self.storage = storage
         self.max_bytes = max_bytes
-        self.tokenizer = tokenizer if tokenizer is not None else LocalTokenizer()
+        self.embedder = embedder
+        self.vectors = vectors
 
     def upload(
         self, filename: str, content_type: str | None, source: BinaryIO
@@ -124,43 +128,101 @@ class DocumentService:
         self.storage.save(document_id, source)
         # A connection loss at commit can leave its outcome unknown. Retain the source.
         self.session.commit()
-        return self.prepare_chunks(document_id, sections)
+        return self.reindex(document_id, sections)
 
-    def prepare_chunks(
-        self, document_id: UUID, sections: Iterable[ParsedSection]
+    def reindex(
+        self, document_id: UUID, sections: Iterable[ParsedSection] | None = None
     ) -> Document:
         document = self.get(document_id, for_update=True)
-        if document.status == DocumentStatus.PROCESSING:
+        if document.status == DocumentStatus.DELETING:
+            raise DocumentError(409, "Document deletion is in progress")
+
+        document.status = DocumentStatus.PROCESSING
+        document.error_message = None
+        # Keep old candidates out of search before replacing any vectors.
+        self.session.commit()
+
+        document = self.get(document_id, for_update=True)
+        if document.status == DocumentStatus.DELETING:
+            raise DocumentError(409, "Document deletion is in progress")
+        if document.status != DocumentStatus.PROCESSING:
+            # A concurrent rebuild already finished for the same immutable source.
             return document
-        if document.status not in (DocumentStatus.PENDING, DocumentStatus.FAILED):
-            raise DocumentError(
-                409, "Document cannot be processed in its current state"
-            )
 
         try:
-            chunks = build_chunks(sections, self.tokenizer)
-        except PreprocessingError:
-            document.status = DocumentStatus.FAILED
-            document.error_message = "Document text could not be prepared for indexing"
-        else:
-            self.session.add_all(
+            with self.session.begin_nested():
+                source_sections = (
+                    sections if sections is not None else self._read_source(document)
+                )
+                chunks = self._replace_chunks(document, source_sections)
+                self.vectors.replace(
+                    document.id, vector_points(document, chunks, self.embedder)
+                )
+        except (ParseError, PreprocessingError, EmbeddingInputError):
+            self._index_failed(
+                document, "Document text could not be prepared for indexing"
+            )
+            return document
+        except (VectorUnavailable, EmbeddingUnavailable, OSError):
+            self._index_failed(document, "Document index unavailable. Retry reindex.")
+            raise DocumentError(503, "Document indexing unavailable") from None
+
+        document.status = DocumentStatus.READY
+        self._commit_status(document)
+        return document
+
+    def _read_source(self, document: Document) -> list[ParsedSection]:
+        with self.storage.path(document.id).open("rb") as source:
+            try:
+                size, file_hash = measure_upload(source, document.size_bytes)
+            except DocumentError:
+                raise ParseError(
+                    "Stored source differs from uploaded document"
+                ) from None
+            if size != document.size_bytes or file_hash != document.file_hash:
+                raise ParseError("Stored source differs from uploaded document")
+            return parse_document(source, document.media_type)
+
+    def _replace_chunks(
+        self, document: Document, sections: Iterable[ParsedSection]
+    ) -> list[DocumentChunk]:
+        chunks = []
+        for index, chunk in enumerate(build_chunks(sections, self.embedder)):
+            chunk_id = uuid5(document.id, f"chunk:{index}")
+            chunks.append(
                 DocumentChunk(
-                    id=uuid5(document_id, f"chunk:{index}"),
-                    document_id=document_id,
+                    id=chunk_id,
+                    document_id=document.id,
                     chunk_index=index,
                     content=chunk.text,
                     page_number=chunk.page_number,
                     locator=chunk.locator,
+                    vector_id=chunk_id,
+                    embedding_version=self.embedder.model_revision,
                 )
-                for index, chunk in enumerate(chunks)
             )
-            document.status = DocumentStatus.PROCESSING
-            document.error_message = None
+        self.session.execute(
+            delete(DocumentChunk).where(DocumentChunk.document_id == document.id)
+        )
+        self.session.add_all(chunks)
+        self.session.flush()
+        return chunks
 
+    def _index_failed(self, document: Document, message: str) -> None:
+        # The outer row lock survives the savepoint rollback.
+        try:
+            self.vectors.delete_document(document.id)
+        except VectorUnavailable:
+            logger.warning("Vector cleanup pending for document %s", document.id)
+            message = "Index cleanup pending. Retry reindex or delete."
+        document.status = DocumentStatus.FAILED
+        document.error_message = message
+        self._commit_status(document)
+
+    def _commit_status(self, document: Document) -> None:
         self.session.flush()
         self.session.refresh(document)
         self.session.commit()
-        return document
 
     def get(self, document_id: UUID, *, for_update: bool = False) -> Document:
         document = self.repository.get(document_id, for_update=for_update)
@@ -175,6 +237,7 @@ class DocumentService:
         # Persist the retry state before touching the source file.
         document = self.repository.get(document_id, for_update=True)
         if document is not None:
+            self.vectors.delete_document(document_id)
             self.storage.delete(document_id)
             self.session.delete(document)
             self.session.commit()
