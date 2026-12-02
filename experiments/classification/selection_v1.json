@@ -1,0 +1,360 @@
+{
+  "partition": "validation",
+  "deployment_rule": "Highest macro F1, then accuracy, then smallest artifact, then name; requires a confidence output.",
+  "selected_artifact": "distilbert-lr5e5",
+  "selected_model_version": "distilbert-739f713f69deadb7",
+  "candidates": [
+    {
+      "artifact": "lr",
+      "metadata": {
+        "schema_version": 1,
+        "kind": "lr",
+        "labels": [
+          "Human Resources",
+          "Finance",
+          "Information Technology",
+          "Legal & Compliance",
+          "Operations",
+          "General Administration"
+        ],
+        "dataset_version": "enterprise-synthetic-v1",
+        "split_sha256": "fe660ef6ef5210710a974917c3c2a988a8bee6acb3d2c65418c87b9da03ee561",
+        "seed": 42,
+        "max_chars": 8192,
+        "settings": {
+          "tfidf": {
+            "ngram_range": [
+              1,
+              2
+            ],
+            "sublinear_tf": true
+          },
+          "classifier": {
+            "C": 1.0,
+            "class_weight": null,
+            "dual": false,
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "l1_ratio": 0.0,
+            "max_iter": 1000,
+            "n_jobs": null,
+            "penalty": "deprecated",
+            "random_state": 42,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "verbose": 0,
+            "warm_start": false
+          }
+        },
+        "libraries": {
+          "scikit-learn": "1.9.1",
+          "numpy": "2.4.6",
+          "scipy": "1.17.1",
+          "joblib": "1.6.0"
+        },
+        "confidence": "uncalibrated_predict_proba",
+        "model_version": "lr-862c74116a6ad026"
+      },
+      "accuracy": 0.6666666666666666,
+      "macro_f1": 0.6411366411366411,
+      "latency_ms_p50": 0.5460499960463494,
+      "latency_ms_p95": 0.7476250029867515,
+      "artifact_bytes": 56049,
+      "train_seconds": 0.026477699997485615,
+      "sha256": {
+        "metadata.json": "d00cd49d6ec6f796a860d2ea6d69af5cc1e1bc35109a3c1bc4f765912d219fd6",
+        "model.joblib": "79d85db334064bad7ea7761528ad27dd317ac7c72d2816ac9cd0504298e15304",
+        "validation.json": "dee2df2fe465d5e3db38c01df126e40cf040f4f2d9cbdff0dd1682d80e6e3cf4"
+      }
+    },
+    {
+      "artifact": "nb",
+      "metadata": {
+        "schema_version": 1,
+        "kind": "nb",
+        "labels": [
+          "Human Resources",
+          "Finance",
+          "Information Technology",
+          "Legal & Compliance",
+          "Operations",
+          "General Administration"
+        ],
+        "dataset_version": "enterprise-synthetic-v1",
+        "split_sha256": "fe660ef6ef5210710a974917c3c2a988a8bee6acb3d2c65418c87b9da03ee561",
+        "seed": 42,
+        "max_chars": 8192,
+        "settings": {
+          "tfidf": {
+            "ngram_range": [
+              1,
+              2
+            ],
+            "sublinear_tf": true
+          },
+          "classifier": {
+            "alpha": 1.0,
+            "class_prior": null,
+            "fit_prior": true,
+            "force_alpha": true
+          }
+        },
+        "libraries": {
+          "scikit-learn": "1.9.1",
+          "numpy": "2.4.6",
+          "scipy": "1.17.1",
+          "joblib": "1.6.0"
+        },
+        "confidence": "uncalibrated_predict_proba",
+        "model_version": "nb-e7f32c7492aa6604"
+      },
+      "accuracy": 0.6111111111111112,
+      "macro_f1": 0.6101851851851853,
+      "latency_ms_p50": 0.5618999930447899,
+      "latency_ms_p95": 0.6813750005676411,
+      "artifact_bytes": 49409,
+      "train_seconds": 0.014316999993752688,
+      "sha256": {
+        "metadata.json": "371c0aa818e86f8bb96965f96d32b5546bb2e3423b36f6e5456e623e920e9a4a",
+        "model.joblib": "accacc632781a1989fa29ee9372b7e920c5fe47299a81b8954e322afc04f7fd6",
+        "validation.json": "bc17a4ac1df6c6939eb6a46042324d18e15188a0f3d2322706325464751e88f8"
+      }
+    },
+    {
+      "artifact": "svm",
+      "metadata": {
+        "schema_version": 1,
+        "kind": "svm",
+        "labels": [
+          "Human Resources",
+          "Finance",
+          "Information Technology",
+          "Legal & Compliance",
+          "Operations",
+          "General Administration"
+        ],
+        "dataset_version": "enterprise-synthetic-v1",
+        "split_sha256": "fe660ef6ef5210710a974917c3c2a988a8bee6acb3d2c65418c87b9da03ee561",
+        "seed": 42,
+        "max_chars": 8192,
+        "settings": {
+          "tfidf": {
+            "ngram_range": [
+              1,
+              2
+            ],
+            "sublinear_tf": true
+          },
+          "classifier": {
+            "C": 1.0,
+            "class_weight": null,
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 1000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          }
+        },
+        "libraries": {
+          "scikit-learn": "1.9.1",
+          "numpy": "2.4.6",
+          "scipy": "1.17.1",
+          "joblib": "1.6.0"
+        },
+        "confidence": null,
+        "model_version": "svm-ca1ed3da55be62fb"
+      },
+      "accuracy": 0.6666666666666666,
+      "macro_f1": 0.6411366411366411,
+      "latency_ms_p50": 0.5733500001952052,
+      "latency_ms_p95": 0.7280749996425584,
+      "artifact_bytes": 55775,
+      "train_seconds": 0.015529199998127297,
+      "sha256": {
+        "metadata.json": "8c09c2b57d1275d4ff8077276b0235d572f14c151fee7ceec05101a14890b707",
+        "model.joblib": "b618545f16e1978c7002b4a5817d87836bd11726d0d07c674f363053ff78146f",
+        "validation.json": "31741ae5442267d94bab06fc328f93fb7b71e9be3e099629d851f35e0e497608"
+      }
+    },
+    {
+      "artifact": "distilbert",
+      "metadata": {
+        "schema_version": 1,
+        "kind": "distilbert",
+        "labels": [
+          "Human Resources",
+          "Finance",
+          "Information Technology",
+          "Legal & Compliance",
+          "Operations",
+          "General Administration"
+        ],
+        "dataset_version": "enterprise-synthetic-v1",
+        "split_sha256": "fe660ef6ef5210710a974917c3c2a988a8bee6acb3d2c65418c87b9da03ee561",
+        "seed": 42,
+        "max_chars": 8192,
+        "settings": {
+          "epochs": 3,
+          "batch_size": 8,
+          "max_tokens": 64,
+          "learning_rate": 2e-05,
+          "threads": 4,
+          "smoke": false,
+          "base_model": "distilbert/distilbert-base-uncased",
+          "base_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+          "optimizer": "AdamW",
+          "weight_decay": 0.01,
+          "loss": "cross_entropy"
+        },
+        "libraries": {
+          "torch": "2.10.0+cpu",
+          "transformers": "4.57.6",
+          "tokenizers": "0.22.2",
+          "safetensors": "0.8.0"
+        },
+        "confidence": "uncalibrated_softmax",
+        "model_version": "distilbert-9d915da031ff5370"
+      },
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "latency_ms_p50": 25.606599992897827,
+      "latency_ms_p95": 30.38379999998142,
+      "artifact_bytes": 268791369,
+      "train_seconds": 33.75268400000641,
+      "sha256": {
+        "config.json": "0d6254eb847a3abe76960af23ce7916cbc0e11751ca5a204e9f9cace28f4c14c",
+        "metadata.json": "c57a09771597b94d675751fa257fb2a99b0f9616b3272a27ad3b7f062b37e37c",
+        "model.safetensors": "a9fd6023e54f1a6972418334f8f901f96d8d168c44b86c0cfd80b2df0b877954",
+        "special_tokens_map.json": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+        "tokenizer.json": "5f218e0ea9eaa9f154815cc067351fb941bea26da81bfd12af3ded3cc66fa3ff",
+        "tokenizer_config.json": "21c3bea73b6711617c657664adcd4d0b02ce20d2db4b2ebdd722a6da8da28bcd",
+        "validation.json": "68c8f5b032fb6ee5ac7fc676942c479cadc7eeee7ea06d876c10dd50035f0992",
+        "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      }
+    },
+    {
+      "artifact": "lr-c4",
+      "metadata": {
+        "schema_version": 1,
+        "kind": "lr",
+        "labels": [
+          "Human Resources",
+          "Finance",
+          "Information Technology",
+          "Legal & Compliance",
+          "Operations",
+          "General Administration"
+        ],
+        "dataset_version": "enterprise-synthetic-v1",
+        "split_sha256": "fe660ef6ef5210710a974917c3c2a988a8bee6acb3d2c65418c87b9da03ee561",
+        "seed": 42,
+        "max_chars": 8192,
+        "settings": {
+          "tfidf": {
+            "ngram_range": [
+              1,
+              2
+            ],
+            "sublinear_tf": true
+          },
+          "classifier": {
+            "C": 4.0,
+            "class_weight": null,
+            "dual": false,
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "l1_ratio": 0.0,
+            "max_iter": 1000,
+            "n_jobs": null,
+            "penalty": "deprecated",
+            "random_state": 42,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "verbose": 0,
+            "warm_start": false
+          }
+        },
+        "libraries": {
+          "scikit-learn": "1.9.1",
+          "numpy": "2.4.6",
+          "scipy": "1.17.1",
+          "joblib": "1.6.0"
+        },
+        "confidence": "uncalibrated_predict_proba",
+        "model_version": "lr-44d672b461d5d723"
+      },
+      "accuracy": 0.6666666666666666,
+      "macro_f1": 0.6411366411366411,
+      "latency_ms_p50": 0.5648500009556301,
+      "latency_ms_p95": 0.6214249988261145,
+      "artifact_bytes": 56080,
+      "train_seconds": 0.03795890000765212,
+      "sha256": {
+        "metadata.json": "7bb5d614320cfc534c9e0927a696f34c1acc6fa46b74a57f32bc13897d5d08dc",
+        "model.joblib": "0c98a04ef89cf46e2b3196351dae03971700d8bf08d5c5f7d8f0ce9b1c17baa0",
+        "validation.json": "faa3d3284ebb0e807aa34090ad3497dcc6d3810a29c9ac5a6f589b8fa7bc4571"
+      }
+    },
+    {
+      "artifact": "distilbert-lr5e5",
+      "metadata": {
+        "schema_version": 1,
+        "kind": "distilbert",
+        "labels": [
+          "Human Resources",
+          "Finance",
+          "Information Technology",
+          "Legal & Compliance",
+          "Operations",
+          "General Administration"
+        ],
+        "dataset_version": "enterprise-synthetic-v1",
+        "split_sha256": "fe660ef6ef5210710a974917c3c2a988a8bee6acb3d2c65418c87b9da03ee561",
+        "seed": 42,
+        "max_chars": 8192,
+        "settings": {
+          "epochs": 3,
+          "batch_size": 8,
+          "max_tokens": 64,
+          "learning_rate": 5e-05,
+          "threads": 4,
+          "smoke": false,
+          "base_model": "distilbert/distilbert-base-uncased",
+          "base_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+          "optimizer": "AdamW",
+          "weight_decay": 0.01,
+          "loss": "cross_entropy"
+        },
+        "libraries": {
+          "torch": "2.10.0+cpu",
+          "transformers": "4.57.6",
+          "tokenizers": "0.22.2",
+          "safetensors": "0.8.0"
+        },
+        "confidence": "uncalibrated_softmax",
+        "model_version": "distilbert-739f713f69deadb7"
+      },
+      "accuracy": 0.9722222222222222,
+      "macro_f1": 0.972027972027972,
+      "latency_ms_p50": 24.94890000525629,
+      "latency_ms_p95": 32.04932500375435,
+      "artifact_bytes": 268791369,
+      "train_seconds": 32.10610740000266,
+      "sha256": {
+        "config.json": "0d6254eb847a3abe76960af23ce7916cbc0e11751ca5a204e9f9cace28f4c14c",
+        "metadata.json": "42808c6eec2ab7a0b04116d8f4d73f8f9cd96c0278042bdb45fca2ac4e86e8e0",
+        "model.safetensors": "d3d0023c368d07528627f218ff9404a86eda434fb823f7ed47ca3b85c0311470",
+        "special_tokens_map.json": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+        "tokenizer.json": "5f218e0ea9eaa9f154815cc067351fb941bea26da81bfd12af3ded3cc66fa3ff",
+        "tokenizer_config.json": "21c3bea73b6711617c657664adcd4d0b02ce20d2db4b2ebdd722a6da8da28bcd",
+        "validation.json": "69e6d2a0551b22f89c52ccfdf6b0441ec50e7d8447c4f204c8679935593cb3d8",
+        "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      }
+    }
+  ]
+}
