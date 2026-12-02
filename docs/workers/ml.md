@@ -18,3 +18,18 @@ The LF-normalized source SHA-256 is
 `93d96a01be5c143c7984340233555fc19e56380c55e81caaba6348bf2dd3f11b`.
 Original synthetic CC0-1.0 provenance, label boundaries and limits are in the
 dataset card. Independent annotation was unavailable. P1-02 is eligible.
+
+## P1-02 · 2026-12-02 · IN_PROGRESS
+
+Depends on the committed P1-01 corpus.
+
+## P1-02 · DONE
+
+`uv run --locked python -m ml.datasets.splits`, Ruff lint and format checks for
+`ml tests/unit/test_ml_splits.py`, and
+`uv run --locked pytest -q tests/unit/test_ml_splits.py` exited 0.
+The frozen split is 144/36/36 documents and 48/12/12 whole families.
+No family or normalized duplicate crosses splits. The audit compared 11,664
+cross-split pairs, with maximum word Jaccard 0.35 against a 0.50 cutoff.
+The audit does not measure semantic paraphrase similarity. P1-03 and P1-04
+are eligible.

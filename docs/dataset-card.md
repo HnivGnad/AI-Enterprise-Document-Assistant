@@ -32,3 +32,17 @@ agreement measurements are unavailable. The texts are short, single-purpose vign
 clean language and balanced classes. They omit scanning noise, long mixed-purpose documents,
 real organizational vocabulary, and natural class frequencies. Metrics on these examples
 describe this corpus only.
+
+## Partitions and leakage audit
+
+The frozen manifest assigns whole families per label using a SHA-256 ordering
+seeded with 42. The train, validation and test sets contain 144, 36 and 36
+documents, respectively (24, 6 and 6 per label). Each document is one sample.
+Assignments precede any tokenization or chunking. The manifest records the
+label map and text hashes and can be verified with
+`uv run --locked python -m ml.datasets.splits`.
+
+The audit checked 11,664 cross-split pairs for identical normalized token
+sequences and near duplicates using case-folded word Jaccard at a 0.50 cutoff.
+The maximum observed similarity was 0.35. This measure detects lexical
+similarity and can miss closely related paraphrases.
