@@ -93,3 +93,32 @@ Metadata SHA-256 is
 `c57a09771597b94d675751fa257fb2a99b0f9616b3272a27ad3b7f062b37e37c`.
 `git check-ignore` confirmed the model remains local. Ruff and split tests
 exited 0. P1-06 is eligible.
+
+## P1-06 · 2026-12-02 · IN_PROGRESS
+
+Depends on the trained P1-03 and P1-05 artifacts. Vary LR C from 1 to 4
+and DistilBERT learning rate from 2e-5 to 5e-5, one factor per family.
+Rank confidence-capable artifacts on validation macro F1, then accuracy,
+then smaller artifact size, then directory name. SVM is a comparison
+without a calibrated confidence adapter. Record warm latency and size as
+deployment trade-offs. Freeze the chosen configuration before test scoring.
+
+## P1-06 · DONE
+
+`uv run --locked python -m ml.training.train_baseline lr --lr-c 4 --output
+artifacts/models/lr-c4` and `uv run --locked python -m
+ml.training.train_transformer --learning-rate 5e-5 --output
+artifacts/models/distilbert-lr5e5` both exited 0 and passed reload parity.
+Raising LR C kept validation macro F1 at 0.6411. Raising DistilBERT's learning
+rate improved validation macro F1 from 0.9441 to 0.9720 (35/36 correct),
+with 32.049 ms warm P95 and 268,791,369 bytes. Its 54 updates took 32.106 s.
+`uv run --locked python -m ml.evaluation.select_classifier` exited 0 and
+froze `distilbert-739f713f69deadb7` in `selection_v1.json` before test scoring.
+The manifest includes the validation metrics, model configs and every file's
+SHA-256 for all six candidates. Training code is from `35b20ae` (classical)
+and `cdf79d3` (DistilBERT). Ruff and split tests exited 0. P1-07 is eligible.
+
+Integration dependency handoff. The dry run and isolated full lock trial
+resolved `mlflow-skinny==3.10.1` for local tracking, with a protobuf change
+from 7.36.2 to 6.33.6. P1-07 will update the shared lock in this branch and
+run regression checks. No committed lock changes were made in P1-06.
