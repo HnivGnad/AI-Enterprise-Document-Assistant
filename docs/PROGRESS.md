@@ -18,7 +18,7 @@ The local P0 gate passed on 2026-12-02. Current phase is P1, and ML can start P1
 | P0-12 | DONE | Frontend handoff `d9a59ab574b37fbb1d0d10b99aba0d453becbc33`. All 127 tests passed with real services. Live FastAPI and Streamlit browser checks verified the local P0 gate. See the [integration log](workers/integration.md). |
 | P1-01 | DONE | ML handoff `6764299a3a9e9b1127fb2c6200d6cf2dcd5b44d8`. Rebuilt and independently audited the synthetic CC0 corpus. It has 216 examples across 72 families and six balanced labels. |
 | P1-02 | DONE | ML handoff `02dfb4b698f8d9595f3bf273dfbb86648451e28b`. Independently replayed the 144/36/36 split and checked 11,664 pairs. No family or normalized duplicate crossed partitions. |
-| P1-03 | TODO | Eligible after P1-02. Await trained baseline and validation handoff. |
+| P1-03 | DONE | ML handoff `35b20aef3cc165ccbad3576cedc2420b62afa9a4`. Independently trained and reloaded LR, NB and SVM twice. Validation macro F1 was 0.6411, 0.6102 and 0.6411, respectively. |
 | P1-04 | TODO | Eligible after P1-02. Await the PyTorch smoke and checkpoint reload handoff. |
 | P1-05 | TODO | See AGENTS.md §10. |
 | P1-06 | TODO | See AGENTS.md §10. |
