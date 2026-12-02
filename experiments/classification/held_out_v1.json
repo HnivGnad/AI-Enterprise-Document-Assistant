@@ -1,0 +1,559 @@
+{
+  "partition": "test",
+  "labels": [
+    "Human Resources",
+    "Finance",
+    "Information Technology",
+    "Legal & Compliance",
+    "Operations",
+    "General Administration"
+  ],
+  "selection": "experiments/classification/selection_v1.json",
+  "selected_model_version": "distilbert-739f713f69deadb7",
+  "runtime": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "python": "3.11.16",
+    "device": "cpu"
+  },
+  "mlflow_version": "3.10.1",
+  "mlflow_experiment_id": "1",
+  "mlflow_tracking_uri": "sqlite:///mlruns/classification.db",
+  "results": [
+    {
+      "artifact": "lr",
+      "model_version": "lr-862c74116a6ad026",
+      "artifact_bytes": 56049,
+      "documents": 36,
+      "accuracy": 0.8333333333333334,
+      "macro_precision": 0.8555555555555555,
+      "macro_recall": 0.8333333333333331,
+      "macro_f1": 0.8306637806637807,
+      "confusion_matrix": [
+        [
+          4,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          5
+        ]
+      ],
+      "latency_ms_p50": 0.6245000040507875,
+      "latency_ms_p95": 0.7889750013418961,
+      "errors": [
+        {
+          "id": "0-workplace-concerns-2",
+          "actual": 0,
+          "predicted": 1
+        },
+        {
+          "id": "0-compensation-1",
+          "actual": 0,
+          "predicted": 3
+        },
+        {
+          "id": "1-close-2",
+          "actual": 1,
+          "predicted": 3
+        },
+        {
+          "id": "2-helpdesk-2",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "2-helpdesk-3",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "5-announcements-3",
+          "actual": 5,
+          "predicted": 0
+        }
+      ],
+      "mlflow_run_id": "1461a04ca37b4a259bc84651f790a9fc"
+    },
+    {
+      "artifact": "nb",
+      "model_version": "nb-e7f32c7492aa6604",
+      "artifact_bytes": 49409,
+      "documents": 36,
+      "accuracy": 0.8611111111111112,
+      "macro_precision": 0.888888888888889,
+      "macro_recall": 0.8611111111111112,
+      "macro_f1": 0.8609668109668109,
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          5
+        ]
+      ],
+      "latency_ms_p50": 0.673100003041327,
+      "latency_ms_p95": 0.8114499978546519,
+      "errors": [
+        {
+          "id": "0-compensation-1",
+          "actual": 0,
+          "predicted": 3
+        },
+        {
+          "id": "1-close-2",
+          "actual": 1,
+          "predicted": 3
+        },
+        {
+          "id": "2-helpdesk-2",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "2-helpdesk-3",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "5-announcements-3",
+          "actual": 5,
+          "predicted": 0
+        }
+      ],
+      "mlflow_run_id": "5234614fc176419bb8ea6b4cfba05d16"
+    },
+    {
+      "artifact": "svm",
+      "model_version": "svm-ca1ed3da55be62fb",
+      "artifact_bytes": 55775,
+      "documents": 36,
+      "accuracy": 0.8333333333333334,
+      "macro_precision": 0.8555555555555555,
+      "macro_recall": 0.8333333333333331,
+      "macro_f1": 0.8306637806637807,
+      "confusion_matrix": [
+        [
+          4,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          5
+        ]
+      ],
+      "latency_ms_p50": 0.6047499991836958,
+      "latency_ms_p95": 1.085899999452522,
+      "errors": [
+        {
+          "id": "0-workplace-concerns-2",
+          "actual": 0,
+          "predicted": 1
+        },
+        {
+          "id": "0-compensation-1",
+          "actual": 0,
+          "predicted": 3
+        },
+        {
+          "id": "1-close-2",
+          "actual": 1,
+          "predicted": 3
+        },
+        {
+          "id": "2-helpdesk-2",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "2-helpdesk-3",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "5-announcements-3",
+          "actual": 5,
+          "predicted": 0
+        }
+      ],
+      "mlflow_run_id": "8165540b69a14b0dae3f407f9e490612"
+    },
+    {
+      "artifact": "distilbert",
+      "model_version": "distilbert-9d915da031ff5370",
+      "artifact_bytes": 268791369,
+      "documents": 36,
+      "accuracy": 0.9722222222222222,
+      "macro_precision": 0.9761904761904762,
+      "macro_recall": 0.9722222222222223,
+      "macro_f1": 0.9720279720279721,
+      "confusion_matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      ],
+      "latency_ms_p50": 48.49755000032019,
+      "latency_ms_p95": 73.19562499105814,
+      "errors": [
+        {
+          "id": "2-database-2",
+          "actual": 2,
+          "predicted": 4
+        }
+      ],
+      "mlflow_run_id": "e30c05523b4e49baaf35561ac680f908"
+    },
+    {
+      "artifact": "lr-c4",
+      "model_version": "lr-44d672b461d5d723",
+      "artifact_bytes": 56080,
+      "documents": 36,
+      "accuracy": 0.8333333333333334,
+      "macro_precision": 0.8555555555555555,
+      "macro_recall": 0.8333333333333331,
+      "macro_f1": 0.8306637806637807,
+      "confusion_matrix": [
+        [
+          4,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          5
+        ]
+      ],
+      "latency_ms_p50": 0.9370499974465929,
+      "latency_ms_p95": 1.3592750001407694,
+      "errors": [
+        {
+          "id": "0-workplace-concerns-2",
+          "actual": 0,
+          "predicted": 1
+        },
+        {
+          "id": "0-compensation-1",
+          "actual": 0,
+          "predicted": 3
+        },
+        {
+          "id": "1-close-2",
+          "actual": 1,
+          "predicted": 3
+        },
+        {
+          "id": "2-helpdesk-2",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "2-helpdesk-3",
+          "actual": 2,
+          "predicted": 4
+        },
+        {
+          "id": "5-announcements-3",
+          "actual": 5,
+          "predicted": 0
+        }
+      ],
+      "mlflow_run_id": "774bc013cc9546148603d84eba49b4e6"
+    },
+    {
+      "artifact": "distilbert-lr5e5",
+      "model_version": "distilbert-739f713f69deadb7",
+      "artifact_bytes": 268791369,
+      "documents": 36,
+      "accuracy": 0.8611111111111112,
+      "macro_precision": 0.8869047619047619,
+      "macro_recall": 0.8611111111111112,
+      "macro_f1": 0.8542013542013542,
+      "confusion_matrix": [
+        [
+          3,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          5,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      ],
+      "latency_ms_p50": 41.863399994326755,
+      "latency_ms_p95": 84.5242750037869,
+      "errors": [
+        {
+          "id": "0-workplace-concerns-2",
+          "actual": 0,
+          "predicted": 5
+        },
+        {
+          "id": "0-compensation-1",
+          "actual": 0,
+          "predicted": 1
+        },
+        {
+          "id": "0-compensation-3",
+          "actual": 0,
+          "predicted": 1
+        },
+        {
+          "id": "1-receivables-1",
+          "actual": 1,
+          "predicted": 4
+        },
+        {
+          "id": "2-database-2",
+          "actual": 2,
+          "predicted": 4
+        }
+      ],
+      "mlflow_run_id": "e483d538e46d4343a3e230be059615ac"
+    }
+  ]
+}
