@@ -52,3 +52,28 @@ uv run --locked --env-file .env.frontend-p108 uvicorn app.main:app --host 127.0.
 uv run --locked --env-file .env.frontend-p108 python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8514 --server.headless true
 uv run --locked --env-file .env.frontend-p108 pytest -q tests/e2e/test_frontend_live.py
 ```
+
+## P2-05 · 2026-12-03 · DONE (Frontend handoff)
+
+- Verified P2-04 DONE at `e31c280` and fast-forwarded the clean `feature/frontend` worktree. Preserved the pending dashboard and tests when resuming. Tested the normal API after Integration merged Backend metrics handoff `e31a5ed116dcb2b6a3d62af43ec8fcdee64a8b9a` at `39d10304e477ad308f5042780d8ef63471d7dac5`. Fast-forwarded again to accepted Backend checkpoint `65db6c608ed84893770deba734f1f4d24c22ea1c`, which also contains the RAG evidence. The application API and tests were identical between the two checkpoints. The two live tests passed again in 2.22 s after that sync.
+- The Metrics tab uses one `GET /api/v1/metrics` on entry or refresh. It shows live total and READY document counts separately from the frozen synthetic held-out comparison. Retrieval shows Recall@5, MRR@5 and P95 milliseconds by method. Generation shows complete cases (including correct abstentions), literal citation support and QA end-to-end P95. The dashboard and its client only depend on the published shape. A consumer test exercises an unknown additive experiment field.
+- The normal API returned 18 held-out cases. Recall@5 was 100% for all four methods. BM25, dense, RRF and rerank MRR@5 were 1.0000, 0.9667, 1.0000 and 0.9000, with P95 of 2.580, 53.746, 61.778 and 256.066 ms. QA reported 14/18 complete, 100% mean literal citation support on cited cases and 1,116.898 ms end-to-end P95. These numbers are frozen measurements on the synthetic held-out pilot.
+- Search also exposes the existing hybrid RRF and rerank options, with labels for scores and API-reported fallbacks. READY document detail exposes the existing summarize endpoint and renders its source locators and citations.
+- RAG handoff `7a5463af217813a03f3293a4d4261c083962744b` recorded the rejected development minification comparison. Across 18 QA cases and four summaries, prompt bytes fell by 234 (3.39%). QA P95 moved from 1,087.229 to 1,041.266 ms in the final replay and increased in the earlier replay. Complete summaries fell from 4/4 to 3/4. Production retains the baseline. The dashboard displays the held-out results served by the public metrics API.
+- `uv lock --check`, `uv run --locked ruff check .`, and `uv run --locked ruff format --check .` exited 0. `uv run --locked --env-file .env.frontend-p205 alembic upgrade head`, `alembic current`, and `alembic check` exited 0 with revision 0001 current. On the normal services, OpenAPI exposed only GET for `/api/v1/metrics`, and Streamlit's `/_stcore/health` returned `ok`.
+- `uv run --locked --env-file .env.frontend-p205 pytest -q tests/e2e/test_frontend_metrics_live.py` exited 0 with 2 passed in 20.72 s. The metrics test verified refresh through the real API and a document count round trip of 0 → 1 → 0 with invariant experiments. The other test exercised hybrid, the real reranker, and a cited summary with local Ollama. The local reranker snapshot matched the Integration cached Safetensors SHA-256 at revision `1b5cd67b15209f24824c50370e0397743aa9b787`. The API used PostgreSQL 5414, Qdrant 6314, cached MiniLM, and Ollama 11444 with the P0 model pin.
+- `uv run --locked --with 'playwright==1.65.3' --env-file .env.frontend-p205 python .local/p205_browser.py` exited 0 in Chrome against the running Streamlit server on 8514. It verified the direct Metrics link, both sections, the retrieval table, and refresh behavior while only the operational values changed. The browser smoke and screenshot are in ignored `.local/`.
+- `uv run --locked --env-file .env.frontend-p205 pytest -q` exited 0 with 163 passed in 42.60 s and one existing Starlette TestClient deprecation warning. PostgreSQL held zero documents and chunks in both role databases, and Qdrant was green with zero points. The dedicated P2-05 database retained one synthetic conversation and four messages from the P1-08 regression.
+- Integration & QA owns combined P2-05 acceptance and P2-06. P2-07 depends on accepted P2-06.
+
+### Reproduce
+
+Use the role-local ports and caches above. In ignored `.env.frontend-p205`, set `DATABASE_URL` to the dedicated migrated UI database on 5414, `DOCUMENT_ASSISTANT_API_URL=http://127.0.0.1:8014`, and `FRONTEND_TEST_METRICS_API_URL=http://127.0.0.1:8014`. Keep the P1-08 real-service test settings and the trusted classifier artifact path for regression tests. Run API and Streamlit in separate terminals.
+
+```powershell
+uv run --locked --env-file .env.frontend-p205 uvicorn app.main:app --host 127.0.0.1 --port 8014
+uv run --locked --env-file .env.frontend-p205 python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8514 --server.headless true
+uv run --locked --env-file .env.frontend-p205 pytest -q tests/e2e/test_frontend_metrics_live.py
+```
+
+Open `http://127.0.0.1:8514/?view=Metrics`.
