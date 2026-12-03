@@ -7,6 +7,7 @@ import httpx
 import streamlit as st
 
 from frontend.api_client import DEFAULT_API_URL, TIMEOUT, APIClient, APIError
+from frontend.metrics import render_metrics
 from frontend.responses import (
     Citation,
     ConversationDetail,
@@ -15,7 +16,16 @@ from frontend.responses import (
     SourceLocator,
 )
 
-_METHODS: dict[SearchMethod, str] = {"bm25": "BM25", "semantic": "Dense (semantic)"}
+_METHODS: dict[SearchMethod, str] = {
+    "bm25": "BM25",
+    "semantic": "Dense (semantic)",
+    "hybrid": "Hybrid (RRF)",
+}
+_SEARCH_OPTIONS = {**_METHODS, "rerank": "Hybrid with reranking"}
+_SEARCH_FALLBACKS = {
+    "dense_unavailable": "Dense search is unavailable. Showing BM25 results.",
+    "reranker_unavailable": "The reranker is unavailable. Showing hybrid (RRF) results.",
+}
 _PAGE_SIZE = 20
 _CATEGORIES = (
     "Human Resources",
@@ -72,6 +82,7 @@ def _classify(api: APIClient) -> None:
 def _clear_results() -> None:
     # Corpus changes can invalidate rankings and the evidence behind an answer.
     st.session_state.pop("search_result", None)
+    st.session_state.pop("summary_result", None)
     _clear_chat_result()
 
 
@@ -208,6 +219,32 @@ def _documents(api: APIClient) -> None:
             else:
                 st.session_state.delete_success = "Document deleted."
                 st.rerun()
+        if document.status == "READY":
+            _summarize(api, document.id)
+
+
+def _summarize(api: APIClient, document_id: UUID) -> None:
+    if st.button("Summarize document"):
+        st.session_state.pop("summary_result", None)
+        try:
+            with st.spinner("Summarizing document evidence…"):
+                st.session_state.summary_result = (
+                    document_id,
+                    api.summarize(document_id),
+                )
+        except APIError as error:
+            st.error(str(error))
+    result = st.session_state.get("summary_result")
+    if result is None or result[0] != document_id:
+        return
+
+    summary = result[1]
+    st.markdown("**Document summary**")
+    if summary.abstained:
+        st.caption("Insufficient evidence")
+    st.text(summary.summary)
+    st.caption(f"API latency · {summary.latency_ms:,} ms")
+    _render_citations(summary.citations)
 
 
 def _location(locator: SourceLocator | None) -> str:
@@ -223,10 +260,10 @@ def _location(locator: SourceLocator | None) -> str:
 def _search(api: APIClient) -> None:
     with st.form("search_form"):
         query = st.text_input("Search query", max_chars=1000)
-        method = st.radio(
+        option = st.radio(
             "Search method",
-            ["bm25", "semantic"],
-            format_func=_METHODS.__getitem__,
+            list(_SEARCH_OPTIONS),
+            format_func=_SEARCH_OPTIONS.__getitem__,
             horizontal=True,
         )
         top_k = st.number_input("Maximum results", min_value=1, max_value=50, value=5)
@@ -239,25 +276,41 @@ def _search(api: APIClient) -> None:
         else:
             try:
                 with st.spinner("Searching…"):
-                    response = api.search(query.strip(), method, top_k, category)
-                st.session_state.search_result = (query.strip(), category, response)
+                    rerank = option == "rerank"
+                    method = "hybrid" if rerank else option
+                    response = api.search(
+                        query.strip(), method, top_k, category, rerank=rerank
+                    )
+                st.session_state.search_result = (
+                    query.strip(),
+                    category,
+                    rerank,
+                    response,
+                )
             except APIError as error:
                 st.error(str(error))
 
     if "search_result" not in st.session_state:
         return
-    submitted_query, submitted_category, response = st.session_state.search_result
+    submitted_query, submitted_category, reranked, response = (
+        st.session_state.search_result
+    )
     st.text(f"Results for {submitted_query}")
     if submitted_category is not None:
         st.text(f"Category: {_CATEGORIES[submitted_category]}")
+    if response.fallback:
+        st.info(_SEARCH_FALLBACKS[response.fallback])
     if not response.hits:
         st.info("No matching passages.")
     for hit in response.hits:
         with st.container(border=True):
             st.text(f"{hit.filename} · {_location(hit.locator)}")
-            st.caption(
-                f"Rank {hit.rank} · {_METHODS[hit.method]} score {hit.score:.6g}"
+            score_type = (
+                "Reranker"
+                if reranked and response.fallback is None
+                else _METHODS[hit.method]
             )
+            st.caption(f"Rank {hit.rank} · {score_type} score {hit.score:.6g}")
             st.text(hit.excerpt)
 
 
@@ -274,15 +327,19 @@ def _render_assistant(
         st.text(content)
         if latency_ms is not None:
             st.caption(f"API latency · {latency_ms:,} ms")
-        if citations:
-            st.markdown("**Sources**")
-            for cited in citations:
-                with st.container(border=True):
-                    st.text(f"{cited.filename} · {_location(cited.locator)}")
-                    st.text(cited.excerpt)
-                    st.text(
-                        f"Document ID: {cited.document_id}\nChunk ID: {cited.chunk_id}"
-                    )
+        _render_citations(citations)
+
+
+def _render_citations(citations: list[Citation]) -> None:
+    if not citations:
+        return
+
+    st.markdown("**Sources**")
+    for cited in citations:
+        with st.container(border=True):
+            st.text(f"{cited.filename} · {_location(cited.locator)}")
+            st.text(cited.excerpt)
+            st.text(f"Document ID: {cited.document_id}\nChunk ID: {cited.chunk_id}")
 
 
 def _move_history_page(offset: int) -> None:
@@ -431,9 +488,16 @@ def main() -> None:
         return
     with http:
         api = APIClient(http)
-        documents, search, chat, classify = st.tabs(
-            ["Documents", "Search", "Chat", "Classify"]
+        documents, search, chat, classify, metrics = st.tabs(
+            ["Documents", "Search", "Chat", "Classify", "Metrics"],
+            key="view",
+            on_change="rerun",
+            bind="query-params",
         )
+        if metrics.open:
+            with metrics:
+                render_metrics(api)
+            return
         with documents:
             _documents(api)
         with search:

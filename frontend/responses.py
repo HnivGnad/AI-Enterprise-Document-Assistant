@@ -5,7 +5,8 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, Field
 
-SearchMethod = Literal["bm25", "semantic"]
+SearchMethod = Literal["bm25", "semantic", "hybrid"]
+SearchFallback = Literal["dense_unavailable", "reranker_unavailable"]
 CategoryID = Annotated[int, Field(ge=0, le=5)]
 Confidence = Annotated[float, Field(ge=0, le=1)]
 
@@ -51,6 +52,14 @@ class SearchHit(Citation):
 
 class SearchResponse(BaseModel):
     hits: list[SearchHit]
+    fallback: SearchFallback | None = None
+
+
+class SummaryResponse(BaseModel):
+    summary: str
+    citations: list[Citation]
+    abstained: bool
+    latency_ms: int = Field(ge=0)
 
 
 class ChatResponse(BaseModel):
@@ -92,3 +101,38 @@ class ConversationMessage(BaseModel):
 
 class ConversationDetail(ConversationSummary):
     messages: list[ConversationMessage]
+
+
+MetricCount = Annotated[int, Field(ge=0)]
+MetricRate = Annotated[float, Field(ge=0, le=1)]
+LatencyMs = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
+class OperationalMetrics(BaseModel):
+    documents_total: MetricCount
+    documents_ready: MetricCount
+
+
+class RetrievalMetrics(BaseModel):
+    method: str
+    recall_at_5: MetricRate
+    mrr_at_5: MetricRate
+    p95_ms: LatencyMs
+
+
+class GenerationMetrics(BaseModel):
+    complete: MetricCount
+    cases: MetricCount
+    citation_support: MetricRate
+    p95_ms: LatencyMs
+
+
+class ExperimentMetrics(BaseModel):
+    held_out_cases: MetricCount
+    retrieval: list[RetrievalMetrics]
+    generation: GenerationMetrics
+
+
+class MetricsResponse(BaseModel):
+    operational: OperationalMetrics
+    experiments: ExperimentMetrics

@@ -13,8 +13,10 @@ from frontend.responses import (
     ConversationList,
     DocumentList,
     DocumentResponse,
+    MetricsResponse,
     SearchMethod,
     SearchResponse,
+    SummaryResponse,
 )
 
 DEFAULT_API_URL = "http://127.0.0.1:8000"
@@ -124,11 +126,19 @@ class APIClient:
         return self._parse(response, ClassificationResponse)
 
     def search(
-        self, query: str, method: SearchMethod, top_k: int, category: int | None = None
+        self,
+        query: str,
+        method: SearchMethod,
+        top_k: int,
+        category: int | None = None,
+        *,
+        rerank: bool = False,
     ) -> SearchResponse:
         payload = {"query": query, "method": method, "top_k": top_k}
         if category is not None:
             payload["filters"] = {"category": category}
+        if rerank:
+            payload["rerank"] = True
         response = self._request("POST", "/search", 200, json=payload)
         return self._parse(response, SearchResponse)
 
@@ -159,3 +169,12 @@ class APIClient:
     def conversation(self, conversation_id: UUID) -> ConversationDetail:
         response = self._request("GET", f"/conversations/{conversation_id}", 200)
         return self._parse(response, ConversationDetail)
+
+    def summarize(self, document_id: UUID) -> SummaryResponse:
+        response = self._request(
+            "POST", "/summarize", 200, json={"document_id": str(document_id)}
+        )
+        return self._parse(response, SummaryResponse)
+
+    def metrics(self) -> MetricsResponse:
+        return self._parse(self._request("GET", "/metrics", 200), MetricsResponse)
