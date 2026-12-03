@@ -11,6 +11,8 @@ A local portfolio application for finding answers across English policy document
 
 In **Documents**, upload a fictional TXT containing “Travel expense reports must be submitted within 14 calendar days of the return date.” In **Search**, retrieve the passage using BM25, dense, hybrid or hybrid with reranking. In **Chat**, ask when the reports are due and inspect the quoted excerpt and paragraph locator. The **Classify** tab shows the predicted category, confidence and model version. The **Metrics** tab shows current document counts and a separate frozen evaluation on the synthetic pilot. The document detail view offers summarization and deletion.
 
+See the [four-minute demo](docs/demo.md) and [local v1.0.0 checklist](docs/release-checklist.md).
+
 ## Code and verification
 
 | Area | Location |

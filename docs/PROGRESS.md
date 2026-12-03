@@ -32,7 +32,9 @@ The local P0 gate passed on 2026-12-02 and the local P1 gate passed on 2026-12-0
 | P2-06 | DONE | 166 passed (112 unit, 50 integration, 4 live AppTest), zero failures or skips. Real Edge browser verified the cited workflow and cleanup. App/Frontend coverage was 93.38% statements and 82.94% branches. See [test results](test-results.md) for critical modules, shortfalls and reproduction. |
 | P2-07 | DONE | DevOps `c7bd99cd5603f4c7319b862c6eea588bdc127847` accepted after fresh isolated Compose migration, real public API and Streamlit browser/AppTest smoke, actionlint and Linux CI-equivalent checks (146 passed, 16 model-gated skips). Remote CI unrun because the handoff stayed local. |
 | P2-08 | DONE | English README, architecture and readiness ADR, linked setup and model cards, limitations, and [experiment report](experiment-report.md) with measured gains, regressions and reproduction sources. Local links and frozen comparison values verified. |
-| P2-09 | IN_PROGRESS | P2-08 accepted. Rehearsing the demo and verifying local v1.0.0 readiness. |
+| P2-09 | DONE | Local v1.0.0 readiness verified. The [checklist](release-checklist.md) records the live demo rehearsal, sanitized screenshot and factual CV bullets. Promotion, push, tag and release publication are separately deferred. |
+
+Optional P3 remains **DEFERRED**. GitHub Actions remains unrun for the local candidate.
 
 ## Foundation verification · 2026-12-02
 
