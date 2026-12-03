@@ -28,7 +28,7 @@ The local P0 gate passed on 2026-12-02 and the local P1 gate passed on 2026-12-0
 | P2-02 | DONE | RAG handoff `7b9bb1fdebc85f42cc90a3719f941cc904111e29`. Independently reproduced all per-case development ranks and aggregate metrics across three chunk variants with real PostgreSQL, Qdrant and MiniLM. |
 | P2-03 | DONE | RAG handoff `fe282a1116504607a0325f1e3b25edd38b52045f`. Reproduced development and held-out ranks for BM25, dense, RRF and reranking. Normal API checks verified both fallback branches. |
 | P2-04 | DONE | RAG `36f52f72367abe82d5f2504653c7b51e642f6aaa` and Backend routing `95be2d20c333ed1fa77e13d0e5bf3950a91c470d`. Reproduced generation evaluation, verified live multi-document chat and summaries, and passed 156 real-service regression tests. |
-| P2-05 | IN_PROGRESS | Backend metrics `e31a5ed116dcb2b6a3d62af43ec8fcdee64a8b9a` accepted at `39d10304e477ad308f5042780d8ef63471d7dac5`. Six focused checks and live OpenAPI, aggregate projection, redaction, upload and delete passed. RAG replay and Frontend dashboard acceptance are pending. |
+| P2-05 | IN_PROGRESS | Backend metrics `e31a5ed116dcb2b6a3d62af43ec8fcdee64a8b9a` passed six focused checks and a normal API smoke. RAG replay of `7a5463af217813a03f3293a4d4261c083962744b` reproduced the vendor summary regression and retained the baseline. Frontend dashboard acceptance is pending. |
 | P2-06 | TODO | See AGENTS.md §10. |
 | P2-07 | TODO | See AGENTS.md §10. |
 | P2-08 | TODO | See AGENTS.md §10. |
