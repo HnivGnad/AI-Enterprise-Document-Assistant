@@ -90,3 +90,7 @@ uv run --locked --group ml --with coverage==7.18.0 coverage json -o .local/qa-p2
 $env:QA_EDGE_BINARY = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 uv run --no-project --python 3.11 --with playwright==1.58.0 python tests/e2e/browser_gate.py
 ```
+
+## P2-07 container verification
+
+Integration independently built the reviewed DevOps handoff in Linux/amd64 containers and used distinct fresh demo and CI projects. Both databases migrated to revision `0001`. Actionlint 1.7.12 passed. The Linux CI-equivalent run returned 146 passed, 16 model-gated skips and one existing warning in 9.83 s. The separate Compose deployment used cached real models and passed headless Edge and four live Streamlit AppTests in 8.12 s. GitHub Actions was unrun because the branch stayed local. Coverage is from the separate P2-06 local gate. [Exact P2-07 evidence](workers/integration.md#p2-07--isolated-compose-and-ci-acceptance--2026-12-03--done), [deployment instructions](deployment.md)
