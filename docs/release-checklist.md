@@ -13,11 +13,11 @@ Application baseline `c7bd99cd5603f4c7319b862c6eea588bdc127847`, independently a
 
 ## Publication status
 
-The local candidate is ready. Promotion to `main`, push, Git tag and hosting release are **deferred**. GitHub Actions is **unrun** because the branch stayed local. Optional P3 work remains **deferred**, including OCR, cloud deployment, authorization, background workers and further optimization.
+The local candidate is ready. Package metadata remains at version 0.1.0 pending the release version bump. Promotion to `main`, push, Git tag and hosting release are **deferred**. GitHub Actions is **unrun** because the branch stayed local. Optional P3 work remains **deferred**, including OCR, cloud deployment, authorization, background workers and further optimization.
 
 ## CV bullets
 
 - Built a local Python document assistant with FastAPI, Streamlit, PostgreSQL, Qdrant and Ollama. Implemented PDF/DOCX/TXT ingestion, BM25 and semantic retrieval, and cited answers that abstain when policy evidence is absent.
-- Trained TF-IDF baselines and fine-tuned DistilBERT on 216 synthetic English documents across six categories using family-disjoint splits. The validation-selected model achieved 0.854 macro F1 on 36 held-out synthetic documents.
+- Built a 216-document synthetic English corpus across six categories and trained TF-IDF baselines and fine-tuned DistilBERT on a 144-document training partition with family-disjoint validation and test splits. The validation-selected model achieved 0.854 macro F1 on 36 held-out synthetic documents.
 - Evaluated BM25, dense, hybrid and reranked retrieval on a versioned 36-question synthetic pilot. All four methods reached Recall@5 of 1.00 on the 15 answerable held-out questions. Measured latency, answer completeness and a context optimization that regressed summary quality.
 - Verified pinned local Docker Compose deployment, migrations, a 166-test regression suite and a browser workflow with actual local models. The instrumented app and UI suite achieved 93.38% statement and 82.94% branch coverage.
