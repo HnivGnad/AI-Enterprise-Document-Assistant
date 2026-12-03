@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: eda-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure the disposable test database
+        run: printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+
+      - name: Build Linux application and check images
+        run: |
+          docker compose config --quiet
+          docker compose build api checks
+
+      - name: Smoke test the runtime image
+        run: |
+          docker run --rm --network none "$COMPOSE_PROJECT_NAME-app:local" python -c \
+            'from fastapi.testclient import TestClient; from app.main import app; from ml.inference.transformer import TransformerPredictor; assert TestClient(app).get("/health").json() == {"status": "ok"}'
+
+      - name: Check lock, lint, migrations, and tests
+        run: docker compose run --rm checks
+
+      - name: Report service failures
+        if: failure()
+        run: docker compose logs postgres qdrant

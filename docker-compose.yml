@@ -1,0 +1,172 @@
+name: eda
+
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME:-eda}-app:local
+  init: true
+
+x-database-url: &database-url postgresql+psycopg://eda:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the local Compose environment}@postgres:5432/eda
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_DB: eda
+      POSTGRES_USER: eda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the local Compose environment}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eda", "-d", "eda"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3@sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/6333
+          printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3
+          read -r status <&3
+          [[ "$$status" == *" 200 "* ]]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.13.5@sha256:2c9595c555fd70a28363489ac03bd5bf9e7c5bdf2890373c3a830ffd7252ce6d
+    environment:
+      OLLAMA_HOST: 127.0.0.1:11434
+    volumes:
+      - ollama-models:/root/.ollama
+    # The API shares this namespace. Only its port is published.
+    ports:
+      - "127.0.0.1:${EDA_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    <<: *app
+    build:
+      context: .
+      target: runtime
+    network_mode: service:ollama
+    depends_on:
+      ollama:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: *database-url
+      QDRANT_URL: http://qdrant:6333
+      DOCUMENT_STORAGE_ROOT: /var/lib/eda/documents
+      HF_HOME: /var/lib/eda/huggingface
+      EMBEDDING_CACHE_DIR: /var/lib/eda/huggingface/hub
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      CLASSIFIER_ARTIFACT_DIR: /models/classifier
+      RAG_OLLAMA_URL: http://127.0.0.1:11434
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    volumes:
+      - documents:/var/lib/eda/documents
+      - huggingface:/var/lib/eda/huggingface:ro
+      - type: bind
+        source: ${EDA_CLASSIFIER_DIR:-./artifacts/models/distilbert-lr5e5}
+        target: /models/classifier
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - sh
+      - -ec
+      - |
+        python -m deploy.models verify
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/ready', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  streamlit:
+    <<: *app
+    environment:
+      DOCUMENT_ASSISTANT_API_URL: http://ollama:8000
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${EDA_UI_PORT:-8501}:8501"
+    command: ["python", "-m", "streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  model-setup:
+    <<: *app
+    profiles: ["setup"]
+    environment:
+      HF_HOME: /var/lib/eda/huggingface
+      HF_HUB_DISABLE_XET: "1"
+    volumes:
+      - huggingface:/var/lib/eda/huggingface
+    command: ["python", "-m", "deploy.models", "fetch"]
+
+  checks:
+    profiles: ["ci"]
+    image: ${COMPOSE_PROJECT_NAME:-eda}-checks:local
+    build:
+      context: .
+      target: checks
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *database-url
+      BACKEND_TEST_DATABASE_URL: *database-url
+      BACKEND_TEST_QDRANT_URL: http://qdrant:6333
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    command:
+      - sh
+      - -ec
+      - |
+        uv lock --check
+        ruff check .
+        ruff format --check .
+        alembic upgrade head
+        alembic check
+        pytest -q -rs tests/unit tests/integration
+
+volumes:
+  postgres-data:
+  qdrant-data:
+  ollama-models:
+  huggingface:
+  documents:

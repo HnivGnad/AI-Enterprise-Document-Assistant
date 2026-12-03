@@ -18,6 +18,7 @@ In a second terminal, run `Invoke-RestMethod http://127.0.0.1:8000/health`. Expe
 
 ## Development
 
+- [Run the local Docker demo and CI checks](docs/deployment.md)
 - [Worker launch commands, ownership and integration workflow](docs/WORKFLOW.md)
 - [Shared interfaces and API contracts](docs/contracts.md)
 - [Integrated project progress](docs/PROGRESS.md)
