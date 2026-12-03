@@ -9,6 +9,7 @@ from app.api.v1.chat import router as chat_router
 from app.api.v1.classify import router as classify_router
 from app.api.v1.conversations import router as conversations_router
 from app.api.v1.documents import router as documents_router
+from app.api.v1.metrics import router as metrics_router
 from app.api.v1.search import router as search_router
 from app.api.v1.summarize import router as summarize_router
 from app.core.database import DatabaseConfigurationError, database_engine
@@ -22,6 +23,7 @@ app.include_router(chat_router)
 app.include_router(summarize_router)
 app.include_router(classify_router)
 app.include_router(conversations_router)
+app.include_router(metrics_router)
 
 
 class HealthResponse(BaseModel):
