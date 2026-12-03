@@ -29,8 +29,8 @@ The local P0 gate passed on 2026-12-02 and the local P1 gate passed on 2026-12-0
 | P2-03 | DONE | RAG handoff `fe282a1116504607a0325f1e3b25edd38b52045f`. Reproduced development and held-out ranks for BM25, dense, RRF and reranking. Normal API checks verified both fallback branches. |
 | P2-04 | DONE | RAG `36f52f72367abe82d5f2504653c7b51e642f6aaa` and Backend routing `95be2d20c333ed1fa77e13d0e5bf3950a91c470d`. Reproduced generation evaluation, verified live multi-document chat and summaries, and passed 156 real-service regression tests. |
 | P2-05 | DONE | Backend `e31a5ed116dcb2b6a3d62af43ec8fcdee64a8b9a`, RAG `7a5463af217813a03f3293a4d4261c083962744b` and Frontend `8eb4655dfa9e4593ffc4d74b1b904c2ea05e7de3`. Verified the public metrics API, live dashboard refresh, hybrid/rerank and cited summary. The 3.39% prompt reduction dropped a required vendor rule, so production keeps baseline context. |
-| P2-06 | IN_PROGRESS | P2-05 accepted. Running the full real-service suite, critical-module coverage and browser workflow. |
-| P2-07 | TODO | See AGENTS.md §10. |
+| P2-06 | DONE | 166 passed (112 unit, 50 integration, 4 live AppTest), zero failures or skips. Real Edge browser verified the cited workflow and cleanup. App/Frontend coverage was 93.38% statements and 82.94% branches. See [test results](test-results.md) for critical modules, shortfalls and reproduction. |
+| P2-07 | TODO | Eligible after verified P2-06. Frontend & DevOps owns clean Docker Compose startup and CI evidence. |
 | P2-08 | TODO | See AGENTS.md §10. |
 | P2-09 | TODO | See AGENTS.md §10. |
 
